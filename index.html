@@ -480,6 +480,17 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 .toggle-switch .knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
 .toggle-switch.on{background:var(--accent)}
 .toggle-switch.on .knob{transform:translateX(14px)}
+.gift-price-row{display:flex;align-items:center;gap:8px}
+.gift-price-row input{flex:1;min-width:0}
+.gift-lbl{font-size:12px;color:var(--text2);white-space:nowrap}
+.gift-price-row .toggle-switch{margin-left:0}
+.ic-gift{font-size:11px;color:var(--accent);font-weight:600}
+.tier-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:13px}
+.tier-row input{width:70px}
+.tier-row select{flex:1;min-width:0}
+.tier-row .tier-x{border:none;background:none;color:var(--text3);cursor:pointer;font-size:16px;padding:0 4px}
+.tier-add{border:1px dashed var(--border2);background:none;color:var(--text2);border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer}
+.cart-row.gift-line .cart-name{color:var(--accent)}
 .bundle-row.off .bundle-in,.bundle-row.off .bundle-qty-label{opacity:.45}
 .add-bundle-btn{font-size:12px;color:var(--accent);border:1px solid var(--accent);background:transparent;border-radius:var(--r);padding:4px 10px;cursor:pointer;font-family:var(--font);margin-top:5px}
 .add-bundle-btn:hover{background:var(--accent-bg)}
@@ -841,6 +852,13 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
           </div>
         </div>
 
+        <!-- Spend-threshold gifts -->
+        <div class="settings-section">
+          <div class="st-title">滿額贈品</div>
+          <div id="giftTierRows"></div>
+          <button class="tier-add" onclick="addTier()">＋ 新增門檻</button>
+        </div>
+
         <!-- Theme color settings -->
         <div class="settings-section">
           <div class="st-title">主題顏色</div>
@@ -1051,7 +1069,13 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
         <input id="iimage" type="file" accept="image/*" onchange="previewImage(this)" style="display:none">
       </div>
     </div>
-    <div class="mf"><label>價格（元）</label><input id="iprice" type="number" min="1" placeholder="150"></div>
+    <div class="mf"><label>價格（元）</label>
+      <div class="gift-price-row">
+        <input id="iprice" type="number" min="0" placeholder="150">
+        <span class="gift-lbl">贈品</span>
+        <button type="button" class="toggle-switch" id="igiftTg" role="switch" aria-checked="false" onclick="toggleGift()" title="贈品：價格可不填"><span class="knob"></span></button>
+      </div>
+    </div>
     <div class="mf"><label>分類</label><input id="icat" type="text" maxlength="8" placeholder="例：耳環"></div>
     <div class="mf">
       <div class="bundle-section">
@@ -1309,7 +1333,7 @@ async function loadItemsFromCloud(){
     emoji:p.emoji||'💝', image_path:p.image_url||null,
     bundles:(p.bundles&&p.bundles.length)?p.bundles:undefined,
     sort_order:p.sort_order||0,
-    stockOnsite:p.stock_onsite||0, stockCloud:p.stock_cloud||0, stockSold:p.stock_sold||0, variants:Array.isArray(p.variants)&&p.variants.length?p.variants:null
+    isGift:!!p.is_gift, stockOnsite:p.stock_onsite||0, stockCloud:p.stock_cloud||0, stockSold:p.stock_sold||0, variants:Array.isArray(p.variants)&&p.variants.length?p.variants:null
   }));
   await hydrateImageUrls();
 }
@@ -1460,7 +1484,7 @@ function toggleEditMode(){
 
 function rGrid(){
   const cardHTML = item => {
-    const hint = bundleHint(item);
+    const hint = item.isGift ? '' : bundleHint(item);
     const visual = item.image_url
       ? `<img src="${item.image_url}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;display:block;margin:0 auto 5px">`
       : `<span class="ic-emoji">${item.emoji||'🎁'}</span>`;
@@ -1470,7 +1494,7 @@ function rGrid(){
       ${delBtn}
       ${visual}
       <span class="ic-name">${item.name}</span>
-      <span class="ic-price">${cur()}${item.price}</span>
+      ${item.isGift?'<span class="ic-gift">贈品</span>':`<span class="ic-price">${cur()}${item.price}</span>`}
       ${hint?`<span class="ic-bundle">🎁 ${hint}</span>`:''}
     </div>`;
   };
@@ -1531,7 +1555,7 @@ function rCart(){
     return;
   }
   let total=0, totalSaved=0;
-  el.innerHTML=keys.map(id=>{
+  const rows=keys.map(id=>{
     const item=S.items.find(i=>i.id==id);if(!item)return'';
     const qty=S.cart[id];
     const {total:itemTotal,saved}=calcItemPrice(item,qty);
@@ -1539,6 +1563,8 @@ function rCart(){
     const badge=saved>0?`<span class="cart-bundle-badge">省${cur()}${saved}</span>`:'';
     return`<div class="cart-row"><span class="cart-name">${item.emoji||''} ${item.name}${badge}</span><div class="qty-ctrl"><button class="qbtn" onclick="changeQty('${id}',-1)">−</button><span class="qnum">${qty}</span><button class="qbtn" onclick="changeQty('${id}',1)">+</button></div><span class="cart-sub">${cur()}${itemTotal}</span></div>`;
   }).join('');
+  const gt=giftFor(total);
+  el.innerHTML=rows+(gt?`<div class="cart-row gift-line"><span class="cart-name">${gt.item.emoji||''} ${gt.item.name}<span class="cart-bundle-badge">滿${cur()}${gt.min}贈</span></span><span class="cart-sub">×1</span></div>`:'');
   document.getElementById('totalVal').textContent=cur()+total;
   document.getElementById('checkoutBtn').disabled=false;
   if(bundleLine){
@@ -1560,6 +1586,66 @@ function setPayMethod(m){
 }
 
 // ── CHECKOUT ──
+// ── 滿額贈品：S.giftTiers = [{min, productId}]，存在雲端 app_settings（key = gift_tiers）──
+// 不累加：只取「門檻 ≤ 合計」裡最高的一檔
+function giftFor(total){
+  const t=(S.giftTiers||[]).filter(x=>x.min>0&&total>=x.min&&S.items.some(i=>i.id===x.productId)).sort((a,b)=>b.min-a.min)[0];
+  return t?{min:t.min,item:S.items.find(i=>i.id===t.productId)}:null;
+}
+async function loadGiftTiers(){
+  const {data,error}=await sb.from('app_settings').select('data').eq('key','gift_tiers').maybeSingle();
+  if(error){console.error(error);return;}
+  S.giftTiers=Array.isArray(data&&data.data)?data.data:[];
+}
+async function saveGiftTiers(){
+  const {error}=await sb.from('app_settings').upsert({key:'gift_tiers',data:S.giftTiers});
+  if(error){console.error(error);showToast('儲存滿額贈品失敗，請先執行 setup_gifts.sql');}
+}
+function rGiftTiers(){
+  const gifts=S.items.filter(i=>i.isGift),others=S.items.filter(i=>!i.isGift);
+  const opt=i=>`<option value="${i.id}">${i.name}</option>`;
+  const optsHtml=(sel)=>`<option value="">選擇贈品</option>`+(gifts.length?`<optgroup label="贈品">${gifts.map(opt).join('')}</optgroup>`:'')+(others.length?`<optgroup label="其他商品">${others.map(opt).join('')}</optgroup>`:'');
+  const box=document.getElementById('giftTierRows');
+  S.giftTiers=S.giftTiers||[];
+  box.innerHTML=S.giftTiers.map((t,i)=>`<div class="tier-row">滿 <input class="si sm" type="number" min="1" value="${t.min||''}" onchange="setTier(${i},'min',this.value)"> 送
+    <select class="si" onchange="setTier(${i},'productId',this.value)">${optsHtml()}</select>
+    <button class="tier-x" onclick="delTier(${i})" title="刪除">×</button></div>`).join('');
+  [...box.querySelectorAll('select')].forEach((sel,i)=>{sel.value=S.giftTiers[i].productId||'';});
+}
+function setTier(i,k,v){S.giftTiers[i][k]=k==='min'?(parseInt(v)||0):v;saveGiftTiers();rCart();}
+function addTier(){S.giftTiers.push({min:0,productId:''});rGiftTiers();}
+function delTier(i){S.giftTiers.splice(i,1);rGiftTiers();saveGiftTiers();rCart();}
+
+// ── 售出自動扣庫存：先扣現場，不夠再扣雲端，已售出同步增加（三項相加不變）。完全沒設庫存(全 0)的商品不處理 ──
+function takeStock(s,qty){
+  const a=Math.min(s.onsite,qty);s.onsite-=a;
+  const b=Math.min(s.cloud,qty-a);s.cloud-=b;
+  s.sold+=a+b;return a+b;
+}
+// sales = [{item,qty}]（同一商品會合併）；多款式依款式順序扣
+async function deductStock(sales){
+  const qtyBy=new Map();
+  sales.forEach(({item,qty})=>{if(item)qtyBy.set(item,(qtyBy.get(item)||0)+qty);});
+  const jobs=[];
+  qtyBy.forEach((qty,item)=>{
+    if(item.stockOnsite+item.stockCloud+item.stockSold<=0) return;
+    const patch={};
+    if(item.variants){
+      let left=qty;
+      item.variants.forEach(v=>{if(left>0)left-=takeStock(v,left);});
+      const sum=k=>item.variants.reduce((a,v)=>a+(v[k]||0),0);
+      item.stockOnsite=sum('onsite');item.stockCloud=sum('cloud');item.stockSold=sum('sold');
+      patch.variants=item.variants;
+    }else{
+      const s={onsite:item.stockOnsite,cloud:item.stockCloud,sold:item.stockSold};
+      takeStock(s,qty);
+      item.stockOnsite=s.onsite;item.stockCloud=s.cloud;item.stockSold=s.sold;
+    }
+    patch.stock_onsite=item.stockOnsite;patch.stock_cloud=item.stockCloud;patch.stock_sold=item.stockSold;
+    jobs.push(sb.from('products').update(patch).eq('id',item.id).then(({error})=>{if(error){console.error(error);showToast('庫存更新失敗');}}));
+  });
+  await Promise.all(jobs);
+}
 function checkout(){
   const keys=Object.keys(S.cart);if(!keys.length)return;
   let total=0, totalSaved=0;
@@ -1569,11 +1655,16 @@ function checkout(){
     total+=it;totalSaved+=saved;
     return qty>1?`${item.name}×${qty}`:item.name;
   });
-  S.daily.revenue+=total;S.daily.count+=1;
-  S.daily.log.push({items:names.join('、'),time:nowHM(),amt:total,saved:totalSaved,pay:activePayMethod});
+  const gt=giftFor(total);
+  const entry={items:names.join('、'),time:nowHM(),amt:total,saved:totalSaved,pay:activePayMethod};
+  if(gt) entry.gift=gt.item.name;
+  S.daily.revenue+=total;S.daily.count+=1;S.daily.log.push(entry);
+  const sales=keys.map(id=>({item:S.items.find(i=>i.id==id),qty:S.cart[id]}));
+  if(gt) sales.push({item:gt.item,qty:1});
+  deductStock(sales);
   S.cart={};
   selectedHistDate=TODAY;
-  save();pushDateToCloud(TODAY);showToast('結帳完成 +'+cur()+total+(totalSaved>0?' 省'+cur()+totalSaved:''));rAll();updateCartBadge();
+  save();pushDateToCloud(TODAY);showToast('結帳完成 +'+cur()+total+(totalSaved>0?' 省'+cur()+totalSaved:'')+(gt?' 贈'+gt.item.name:''));rAll();updateCartBadge();
   if(activePanel==='hist'){rHistDateGrid();renderTodayHist(document.getElementById('histContent'));}
 }
 
@@ -1646,7 +1737,7 @@ function renderHistDateFull(el,date,data){
           <button class="log-edit-btn" onclick="openHistLogEdit('${date}',${idx})">編輯</button>
         </div>
         <div class="log-main-row">
-          <span class="log-item-names">${formatItemsForDisplay(l.items)}${l.saved>0?' · 省'+cur()+l.saved:''}</span>
+          <span class="log-item-names">${formatItemsForDisplay(l.items)}${l.saved>0?' · 省'+cur()+l.saved:''}${l.gift?' · 贈 '+l.gift:''}</span>
           <span class="log-amt">${cur()}${l.amt}</span>
         </div>
       </div>`;}).join('');
@@ -1790,7 +1881,7 @@ function renderTodayHist(el){
         <button class="log-edit-btn" onclick="openLogEdit(${idx})">編輯</button>
       </div>
       <div class="log-main-row">
-        <span class="log-item-names">${formatItemsForDisplay(l.items)}${l.saved>0?' · 省'+cur()+l.saved:''}</span>
+        <span class="log-item-names">${formatItemsForDisplay(l.items)}${l.saved>0?' · 省'+cur()+l.saved:''}${l.gift?' · 贈 '+l.gift:''}</span>
         <span class="log-amt">${cur()}${l.amt}</span>
       </div>
     </div>`;}).join('');
@@ -1926,7 +2017,7 @@ function rSummary(){
 // ── SETTINGS ──
 function rSettings(){
   document.getElementById('sCurrency').value=S.currency||'$';
-  rThemeControls();
+  rThemeControls();rGiftTiers();
 }
 function saveSettings(){
   S.currency=document.getElementById('sCurrency').value.trim()||'$';
@@ -2043,12 +2134,19 @@ function addBundleRow(){_modalBundles.push({qty:2,price:0,enabled:true});renderB
 // 開關：開啟 = 套用，關閉 = 不套用（資料保留，之後可再開啟）
 function toggleBundle(i){_modalBundles[i].enabled=_modalBundles[i].enabled===false;renderBundleRows();}
 
+let _modalGift=false;
+function setGiftToggle(on){
+  _modalGift=on;
+  const tg=document.getElementById('igiftTg');tg.classList.toggle('on',on);tg.setAttribute('aria-checked',String(on));
+  document.getElementById('iprice').placeholder=on?'選填':'150';
+}
+function toggleGift(){setGiftToggle(!_modalGift);}
 let _currentEditImagePath=null;
 let _selectedEmoji=EMOJIS[0];
 let _previewDataUrl=null;
 function openAddItem(){
   document.getElementById('itemModalTitle').textContent='新增商品';document.getElementById('eid').value='';
-  document.getElementById('iname').value='';document.getElementById('iprice').value='';
+  document.getElementById('iname').value='';document.getElementById('iprice').value='';setGiftToggle(false);
   document.getElementById('icat').value=activeTab==='全部'?'':activeTab;
   document.getElementById('iimage').value='';
   document.getElementById('iconPickerPanel').style.display='none';
@@ -2061,7 +2159,7 @@ function openAddItem(){
 function openEditItem(id){
   const item=S.items.find(i=>i.id===id);if(!item)return;
   document.getElementById('itemModalTitle').textContent='編輯商品';document.getElementById('eid').value=id;
-  document.getElementById('iname').value=item.name;document.getElementById('iprice').value=item.price;
+  document.getElementById('iname').value=item.name;document.getElementById('iprice').value=item.isGift&&!item.price?'':item.price;setGiftToggle(!!item.isGift);
   document.getElementById('icat').value=item.cat;
   document.getElementById('iimage').value='';
   document.getElementById('iconPickerPanel').style.display='none';
@@ -2109,7 +2207,29 @@ function autoStockRemainder(order,vals,qty){
   const others=['onsite','cloud','sold'].filter(k=>k!==f);
   return {field:f,value:qty-others.reduce((a,k)=>a+(vals[k]||0),0)};
 }
+// 「已售出」增加 → 自動從現場庫存扣（不夠再扣雲端）；減少 → 退回現場。三項相加不變
+// strict（有連結周邊）：現場＋雲端不夠扣時，已售出最多只能增加到扣得到的數量
+function shiftSold(v,newSold,strict){
+  newSold=Math.max(0,newSold);
+  const d=newSold-v.sold;
+  if(d>0){
+    const s={...v};takeStock(s,d);
+    return strict?s:{...s,sold:v.sold+d};
+  }
+  return {onsite:v.onsite-d,cloud:v.cloud,sold:newSold};
+}
+let _soldPrev={};     // 各「已售出」欄位上一次的值，用來算增減
+function snapSold(){
+  _soldPrev={single:readStockInput('istockSold')};
+  _varRows.forEach((v,i)=>{_soldPrev[i]=readStockInput(varInputId(i,'sold'));});
+}
+function writeStock(vals,ids){for(const k of ['onsite','cloud','sold'])document.getElementById(ids[k]).value=vals[k];}
 function onStockInput(field){
+  if(field==='sold'){
+    const cur=readStock();
+    writeStock(shiftSold({...cur,sold:_soldPrev.single||0},cur.sold,!!_modalLinked),STOCK_INPUT_ID);
+    return updateStockHint();
+  }
   _stockEdited=_stockEdited.filter(f=>f!==field);_stockEdited.push(field);
   if(_modalLinked){
     const r=autoStockRemainder(_stockEdited,readStock(),_modalLinked.qty);
@@ -2118,6 +2238,11 @@ function onStockInput(field){
   updateStockHint();
 }
 function onVarStockInput(i,field){
+  if(field==='sold'){
+    const cur=readVarStock(i);
+    writeStock(shiftSold({...cur,sold:_soldPrev[i]||0},cur.sold,true),{onsite:varInputId(i,'onsite'),cloud:varInputId(i,'cloud'),sold:varInputId(i,'sold')});
+    return updateStockHint();
+  }
   _varEdited[i]=_varEdited[i].filter(f=>f!==field);_varEdited[i].push(field);
   const r=autoStockRemainder(_varEdited[i],readVarStock(i),_varRows[i].qty);
   if(r) document.getElementById(varInputId(i,r.field)).value=r.value;
@@ -2141,6 +2266,7 @@ function applyLinkedInfo(info,item){
   updateStockHint();
 }
 function updateStockHint(){
+  snapSold();
   const hint=document.getElementById('stockHint');
   if(!_modalLinked){hint.textContent='';hint.classList.remove('warn');return;}
   if(_modalLinked.variants){
@@ -2222,9 +2348,9 @@ function onCustomEmojiInput(val){
 }
 function closeItemModal(){document.getElementById('itemModal').style.display='none';}
 async function saveItem(){
-  const name=document.getElementById('iname').value.trim();const price=parseInt(document.getElementById('iprice').value);
+  const name=document.getElementById('iname').value.trim();const price=parseInt(document.getElementById('iprice').value)||0;
   const cat=document.getElementById('icat').value.trim()||'其他';const emoji=_selectedEmoji||EMOJIS[0];
-  if(!name||!price||price<1){showToast('請填寫名稱與有效價格');return;}
+  if(!name||(!_modalGift&&price<1)){showToast('請填寫名稱與有效價格');return;}
   const bundles=_modalBundles.filter(b=>b.qty>=2&&b.price>0);
   const eid=document.getElementById('eid').value;
   const saveBtn=document.querySelector('.modal-icon-btn.primary');
@@ -2265,11 +2391,11 @@ async function saveItem(){
     imagePath=path;
   }
 
-  const payload={name,price,category:cat,emoji,image_url:imagePath||null,bundles:bundles.length?bundles:null,
+  const payload={name,price,is_gift:_modalGift,category:cat,emoji,image_url:imagePath||null,bundles:bundles.length?bundles:null,
                  stock_onsite:stock.onsite,stock_cloud:stock.cloud,stock_sold:stock.sold};
   if(stock.variants) payload.variants=stock.variants;
   else if(prev&&prev.variants) payload.variants=null;      // 周邊關掉多款式後，清掉舊的款式庫存
-  const colHint=error=>/stock_|variants/.test(error.message||'')?'請先在 Supabase 執行 setup_stock.sql 與 setup_variants.sql':null;
+  const colHint=error=>/stock_|variants|is_gift/.test(error.message||'')?'請先在 Supabase 執行 setup_stock.sql、setup_variants.sql 與 setup_gifts.sql':null;
 
   let productId=eid;
   if(eid){
@@ -2359,6 +2485,7 @@ async function initAfterLogin(){
   loadBanner();
   applyTheme(S.theme || DEFAULT_STATE.theme);
   await loadItemsFromCloud();
+  await loadGiftTiers();
   await loadCloudDailyRecords();
   rAll();setPayMethod('cash');
   switchPanel('order');
@@ -2755,7 +2882,7 @@ async function saveMxItem(){
   if(variants) row.variants=variants;
   else if(existing&&existing.variants) row.variants=null;       // 關掉多款式
   const syncTo=document.getElementById('mxSyncTo').value;
-  // 同步到既有記帳商品前先確認：數量／款式數量不能小於該商品已分配的現場庫存＋已售出，也不能違反「多款式只能一對一連結」
+  // 同步到既有記帳商品前先確認：不能違反「多款式只能一對一連結」（數量變少時庫存會自動重新分配，不會擋）
   if(syncTo&&syncTo!=='__new__'){
     try{
       const plan=await planStockSync(syncTo,{id:row.id,qty,variants});
@@ -2781,7 +2908,7 @@ async function saveMxItem(){
   await mxLoadFromCloud();
   if(synced){
     showToast(synced.photoFailed?'已儲存，但圖片同步到記帳失敗'
-      :`已儲存 ✓ 記帳庫存：現場 ${synced.onsite}／雲端 ${synced.cloud}／已售出 ${synced.sold}`);
+      :`已儲存 ✓ 記帳庫存${synced.adjusted?'已重新分配':''}：現場 ${synced.onsite}／雲端 ${synced.cloud}／已售出 ${synced.sold}`);
     await loadItemsFromCloud();rAll();
   }
 }
@@ -2912,28 +3039,36 @@ function sameVariantSet(a,b){
   return a.length===b.length&&a.every((v,i)=>v.id===b[i].id&&v.qty===b[i].qty);
 }
 // 依周邊的新資料，算出記帳該有的庫存：
+// 數量比現有的現場＋已售出小時不再擋住：自動縮減（已售出優先），拆成多款式時把現有庫存依序分給各款
 //  exp = {qty, variants:[{id,name,qty}]|null}（周邊的總數量／款式）
 //  cur = {onsite, sold, variants:[{id,onsite,cloud,sold}]|null}（記帳目前的庫存）
 // 現場庫存、已售出維持不變，雲端 = 數量 − 現場 − 已售出（多款式則每一款各算各的）
 function reconcileStock(exp,cur){
+  let adjusted=false;
+  const fit=(want,qty)=>{                      // 塞進數量裡：已售出優先保留，現場庫存再縮；雲端補足
+    const sold=Math.min(want.sold,qty),onsite=Math.min(want.onsite,qty-sold);
+    if(sold!==want.sold||onsite!==want.onsite) adjusted=true;
+    return {onsite,sold,cloud:qty-onsite-sold};
+  };
   if(!hasVariants(exp.variants)){
-    const onsite=cur.onsite,sold=cur.sold,cloud=exp.qty-onsite-sold;
-    return {total:exp.qty,variants:null,onsite,cloud,sold,
-      error:cloud<0?`數量（${exp.qty}）不能小於記帳的現場庫存＋已售出（${onsite+sold}），請先到記帳調整`:null};
+    return {total:exp.qty,variants:null,...fit(cur,exp.qty),adjusted};
   }
   const curVars=hasVariants(cur.variants)?cur.variants:null;
-  let error=null;
-  const out=exp.variants.map((v,i)=>{
-    const c=curVars?curVars.find(x=>x.id===v.id):null;
-    let onsite=0,sold=0;
-    if(c){onsite=c.onsite||0;sold=c.sold||0;}                       // 同一款（用 id 對應，改名也不會掉）
-    else if(!curVars&&i===0){onsite=cur.onsite;sold=cur.sold;}      // 從單一庫存改成多款式：現有的先放第一款
-    const cloud=v.qty-onsite-sold;
-    if(cloud<0&&!error) error=`「${v.name}」數量（${v.qty}）不能小於記帳的現場庫存＋已售出（${onsite+sold}），請先調整`;
-    return {id:v.id,name:v.name,onsite,cloud,sold};
+  const pool={onsite:cur.onsite,sold:cur.sold};     // 從單一庫存改成多款式：現有的現場／已售出依序分給各款
+  const out=exp.variants.map(v=>{
+    const c=curVars?curVars.find(x=>x.id===v.id):null;      // 同一款（用 id 對應，改名也不會掉）
+    let r;
+    if(c) r=fit({onsite:c.onsite||0,sold:c.sold||0},v.qty);
+    else if(!curVars){
+      const sold=Math.min(pool.sold,v.qty),onsite=Math.min(pool.onsite,v.qty-sold);
+      pool.sold-=sold;pool.onsite-=onsite;
+      r={onsite,sold,cloud:v.qty-onsite-sold};
+    }else r={onsite:0,sold:0,cloud:v.qty};
+    return {id:v.id,name:v.name,...r};
   });
+  if(!curVars&&(pool.onsite>0||pool.sold>0)) adjusted=true;
   const sum=k=>out.reduce((a,r)=>a+r[k],0);
-  return {total:exp.qty,variants:out,onsite:sum('onsite'),cloud:sum('cloud'),sold:sum('sold'),error};
+  return {total:exp.qty,variants:out,onsite:sum('onsite'),cloud:sum('cloud'),sold:sum('sold'),adjusted};
 }
 // 周邊要同步到某個既有記帳商品時，向資料庫取得該商品目前的庫存／圖片與其他連結的周邊，算出新的庫存
 // m = {id, qty, variants}；回傳 reconcileStock 的結果，另外附上 hadVariants / imagePath
@@ -3064,7 +3199,7 @@ async function syncMerchToProduct(m){
                         {table:'products',col:'image_url',bucket:PRODUCT_BUCKET,id:productId,curPath:curImage});
     }catch(e){console.error(e);photoFailed=true;}
   }
-  return {onsite:plan.onsite,cloud:plan.cloud,sold:plan.sold,photoFailed};
+  return {onsite:plan.onsite,cloud:plan.cloud,sold:plan.sold,adjusted:!!plan.adjusted,photoFailed};
 }
 
 // 記帳 → 周邊：p = {id, name, price, category, stockTotal, photo:{newFile,removed,path}}
