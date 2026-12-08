@@ -152,7 +152,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 .item-card.edit-mode{border-style:dashed;border-color:var(--accent)}
 .card-del-btn{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;border:none;background:var(--danger);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;padding:0}
 .card-del-btn:hover{opacity:.85}
-.ic-emoji{font-size:26px;display:block;margin-bottom:5px}
 .ic-name{font-size:13px;font-weight:500;color:var(--text);display:block;margin-bottom:4px;line-height:1.3}
 .ic-price{font-size:15px;font-weight:700;color:var(--accent)}
 .add-card{
@@ -452,20 +451,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 .mf.readonly input{background:var(--s2);color:var(--text2)}
 .mf input:focus,.mf select:focus,.mf textarea:focus{outline:none;border-color:var(--border2)}
 .mf textarea{resize:vertical;min-height:56px;line-height:1.5}
-.name-row{display:flex;align-items:center;gap:10px}
-.name-row input{flex:1}
-.icon-circle{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--s2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;overflow:hidden;position:relative;transition:border-color .12s}
-.icon-circle:hover{border-color:var(--border2)}
-.icon-circle-emoji{font-size:22px;line-height:1}
-.icon-circle-img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .icon-picker-panel{margin-top:8px;padding:10px;background:var(--s2);border-radius:var(--r)}
-.emoji-row{display:flex;flex-wrap:wrap;gap:5px}
-.emoji-opt{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
-.emoji-opt:hover,.emoji-opt.sel{border-color:var(--text);background:var(--surface)}
-.emoji-opt.custom-emoji-input{width:32px;height:32px;padding:0;text-align:center;font-family:var(--font);color:var(--text);font-size:15px;border-radius:50%}
-.emoji-opt.custom-emoji-input:focus{outline:none;border-color:var(--text)}
-.emoji-opt.danger{color:var(--danger);border-color:var(--danger-bg);background:var(--danger-bg)}
-.emoji-opt.danger:hover{border-color:var(--danger)}
 
 /* bundle editor in modal */
 .bundle-section{margin-top:8px}
@@ -482,6 +468,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 .toggle-switch.on .knob{transform:translateX(14px)}
 .gift-price-row{display:flex;align-items:center;gap:8px}
 .gift-price-row input{flex:1;min-width:0}
+.item-photo-box{position:relative;width:100%;max-width:200px;margin:0 auto 10px}
+.item-photo-box .mx-photo-main{font-size:0}
+.item-photo-box .rm{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;border:none;background:var(--danger);color:#fff;cursor:pointer;font-size:12px;display:none;align-items:center;justify-content:center;padding:0}
+.ph-svg{color:var(--text3);opacity:.7}
+.tab-edit-input{width:80px;font:inherit;border:none;outline:none;background:transparent;text-align:center;color:inherit}
 .gift-lbl{font-size:12px;color:var(--text2);white-space:nowrap}
 .gift-price-row .toggle-switch{margin-left:0}
 .ic-gift{font-size:11px;color:var(--accent);font-weight:600}
@@ -556,7 +547,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
   .items-scroll{padding:12px}
   .items-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
   .item-card{padding:11px 8px}
-  .ic-emoji{font-size:22px}
   .ic-name{font-size:12px}
   .ic-price{font-size:14px}
 
@@ -652,9 +642,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 #itemModal .modal-header-row{margin-bottom:10px}
 #itemModal .mf{margin-bottom:8px}
 #itemModal .mf label{font-size:12px;margin-bottom:2px}
-#itemModal .mf>input,#itemModal .mf select,#itemModal .name-row input,#itemModal .stock-row input{padding:6px 10px;font-size:14px}
-#itemModal .icon-circle{width:38px;height:38px}
-#itemModal .name-row{gap:8px}
+#itemModal .mf>input,#itemModal .mf select,#itemModal .stock-row input{padding:6px 10px;font-size:14px}
 #itemModal .icon-picker-panel{margin-top:6px;padding:8px}
 #itemModal .bundle-section{margin-top:0}
 #itemModal .bundle-section-title{margin-bottom:2px}
@@ -1055,28 +1043,20 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
       </div>
     </div>
     <input type="hidden" id="eid" value="">
-    <div class="mf">
-      <label>商品名稱</label>
-      <div class="name-row">
-        <div class="icon-circle" id="iconCircle" onclick="toggleIconPicker()" title="選擇圖示或照片">
-          <span class="icon-circle-emoji" id="iconCircleEmoji"></span>
-          <img class="icon-circle-img" id="iconCircleImg" style="display:none">
-        </div>
-        <input id="iname" type="text" maxlength="16" placeholder="例：手工耳環">
-      </div>
-      <div id="iconPickerPanel" class="icon-picker-panel" style="display:none">
-        <div class="emoji-row" id="emojiRow"></div>
-        <input id="iimage" type="file" accept="image/*" onchange="previewImage(this)" style="display:none">
-      </div>
+    <div class="item-photo-box">
+      <div class="mx-photo-main" id="iphotoBox" onclick="document.getElementById('iimage').click()"></div>
+      <button type="button" class="rm" id="removeImageBtn" onclick="event.stopPropagation();removeItemImage()" title="移除照片">×</button>
+      <input id="iimage" type="file" accept="image/*" onchange="previewImage(this)" style="display:none">
     </div>
-    <div class="mf"><label>價格（元）</label>
+    <div class="mf"><label>商品名稱</label><input id="iname" type="text" maxlength="16" placeholder="例：手工耳環"></div>
+        <div class="mf"><label>價格（元）</label>
       <div class="gift-price-row">
         <input id="iprice" type="number" min="0" placeholder="150">
         <span class="gift-lbl">贈品</span>
         <button type="button" class="toggle-switch" id="igiftTg" role="switch" aria-checked="false" onclick="toggleGift()" title="贈品：價格可不填"><span class="knob"></span></button>
       </div>
     </div>
-    <div class="mf"><label>分類</label><input id="icat" type="text" maxlength="8" placeholder="例：耳環"></div>
+    <div class="mf"><label>分類</label><input id="icat" type="text" maxlength="8" placeholder="例：耳環" list="icatList"><datalist id="icatList"></datalist></div>
     <div class="mf">
       <div class="bundle-section">
         <div class="bundle-section-title">
@@ -1128,7 +1108,6 @@ function nowHM(){
 }
 document.getElementById('datePickerInput').value=formatDateForInput(REAL_TODAY);
 
-const EMOJIS = ['🐻','🦁','👧','📄','🛍️','🌟','🍪','☕️'];
 
 // ── HISTORICAL DATA ──
 const HIST_DATA = {
@@ -1330,7 +1309,7 @@ async function loadItemsFromCloud(){
   }
   S.items=(data||[]).map(p=>({
     id:p.id, name:p.name, price:p.price, cat:p.category||'其他',
-    emoji:p.emoji||'💝', image_path:p.image_url||null,
+    image_path:p.image_url||null,
     bundles:(p.bundles&&p.bundles.length)?p.bundles:undefined,
     sort_order:p.sort_order||0,
     isGift:!!p.is_gift, stockOnsite:p.stock_onsite||0, stockCloud:p.stock_cloud||0, stockSold:p.stock_sold||0, variants:Array.isArray(p.variants)&&p.variants.length?p.variants:null
@@ -1339,7 +1318,7 @@ async function loadItemsFromCloud(){
 }
 async function migrateDefaultItems(){
   const rows=DEFAULT_STATE.items.map((it,idx)=>({
-    name:it.name,price:it.price,category:it.cat,emoji:it.emoji,
+    name:it.name,price:it.price,category:it.cat,
     bundles:it.bundles||null,sort_order:idx
   }));
   const {error}=await sb.from('products').insert(rows);
@@ -1347,14 +1326,21 @@ async function migrateDefaultItems(){
   else showToast('已匯入商品 ✓');
 }
 // 圖片空間為不公開，顯示前需要先換取一個有時效的簽名網址
+const _urlCache=new Map();     // path → {url, exp}：簽名網址快取，重新整理列表時不用再跟雲端要
 async function hydrateImageUrls(){
-  const withImg=S.items.filter(i=>i.image_path);
-  await Promise.all(withImg.map(async i=>{
-    try{
-      const {data}=await sb.storage.from(PRODUCT_BUCKET).createSignedUrl(i.image_path,3600);
-      if(data)i.image_url=data.signedUrl;
-    }catch(e){}
-  }));
+  const now=Date.now();
+  const need=[];
+  S.items.forEach(i=>{
+    if(!i.image_path) return;
+    const c=_urlCache.get(i.image_path);
+    if(c&&c.exp>now) i.image_url=c.url; else need.push(i.image_path);
+  });
+  if(!need.length) return;
+  try{
+    const {data}=await sb.storage.from(PRODUCT_BUCKET).createSignedUrls(need,3600);   // 一次要全部，不是一張一次
+    (data||[]).forEach(d=>{if(d&&d.signedUrl)_urlCache.set(d.path,{url:d.signedUrl,exp:now+3300*1000});});
+  }catch(e){console.error(e);}
+  S.items.forEach(i=>{const c=_urlCache.get(i.image_path);if(c)i.image_url=c.url;});
 }
 
 // ── CLOUD DAILY RECORDS（每日交易紀錄，含今日與歷史）──
@@ -1408,7 +1394,7 @@ async function deleteWholeDay(date){
 
 
 const cur=()=>S.currency||'$';
-const cats=()=>['全部',...new Set(S.items.map(i=>i.cat))];
+const cats=()=>['全部',...allCats()];
 const filtered=()=>activeTab==='全部'?S.items:S.items.filter(i=>i.cat===activeTab);
 
 // 把交易紀錄裡的商品字串（例如「壓克力吊飾×3、明信片」）解析成 [{name,qty}]
@@ -1425,7 +1411,7 @@ function itemsToString(items){
 }
 // 商品下拉選單選項（新增/編輯交易紀錄的品項選擇器共用）
 function itemOptionsHTML(){
-  return S.items.map(i=>`<option value="${i.name}">${i.emoji||''} ${i.name} (${cur()}${i.price})</option>`).join('');
+  return S.items.map(i=>`<option value="${i.name}">${i.name} (${cur()}${i.price})</option>`).join('');
 }
 // 把交易明細字串轉成顯示用 HTML，數量統一用淡化小字（跟舊版歷史紀錄的樣式一致）
 function formatItemsForDisplay(str){
@@ -1471,31 +1457,55 @@ function rAll(){
 
 function rTabs(){
   document.getElementById('tabsEl').innerHTML=
-    cats().map(c=>`<div class="tab ${c===activeTab?'on':''}" onclick="setTab('${c}')">${c}</div>`).join('')+
+    cats().map(c=>`<div class="tab ${c===activeTab?'on':''}" data-cat="${c}" onclick="tabClick(event,'${c}')" ${editMode&&c!=='全部'?'title="雙擊改名"':''}>${c}</div>`).join('')+
     `<div class="tab" style="border-style:dashed" onclick="openAddItem()">＋</div>`;
+}
+// 雙擊分類（編輯模式）→ 就地改名；記帳與周邊同名的分類一起改
+function startTabRename(el){
+  const old=el.dataset.cat;
+  el.innerHTML=`<input class="tab-edit-input" value="${old}" maxlength="8">`;
+  const inp=el.firstChild;inp.focus();inp.select();
+  let done=false;
+  const finish=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==old)renameCategory(old,v);else{rTabs();renderMxTabs();}};
+  inp.onkeydown=e=>{if(e.key==='Enter')finish(true);else if(e.key==='Escape')finish(false);};
+  inp.onblur=()=>finish(true);
+  inp.onclick=e=>e.stopPropagation();
+}
+async function renameCategory(old,nw){
+  const rs=await Promise.all([sb.from('products').update({category:nw}).eq('category',old),sb.from('merch_items').update({category:nw}).eq('category',old)]);
+  if(rs.some(r=>r.error)){console.error(rs);showToast('分類改名失敗');return;}
+  if(activeTab===old)activeTab=nw;
+  if(mxCurrentTab===old)mxCurrentTab=nw;
+  await Promise.all([loadItemsFromCloud(),mxLoadFromCloud()]);
+  rAll();showToast('分類已改名（記帳與周邊同步）');
+}
+// 點分類：單擊切換；雙擊（記帳要在編輯模式）改名。用 click 的連點次數判斷，因為第一下點擊會重畫分類列，原生 dblclick 會掉
+function tabClick(e,c,isMx){
+  if(e.detail>=2&&(isMx||editMode)){startTabRename(e.currentTarget);return;}
+  isMx?setMxTab(c):setTab(c);
 }
 function setTab(c){activeTab=c;rTabs();rGrid();}
 // 編輯模式：開啟時點商品卡片會進入編輯，關閉時點卡片是加入購物車
 function toggleEditMode(){
   editMode=!editMode;
   document.getElementById('editToggleBtn').classList.toggle('on',editMode);
-  rGrid();
+  rTabs();rGrid();
 }
 
 function rGrid(){
   const cardHTML = item => {
     const hint = item.isGift ? '' : bundleHint(item);
-    const visual = item.image_url
-      ? `<img src="${item.image_url}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;display:block;margin:0 auto 5px">`
-      : `<span class="ic-emoji">${item.emoji||'🎁'}</span>`;
+    const visual = `<div class="mx-card-photo">${item.image_url?`<img src="${item.image_url}" loading="lazy" decoding="async">`:PH_SVG}</div>`;
     const action = editMode ? `openEditItem('${item.id}')` : `addCart('${item.id}')`;
     const delBtn = editMode ? `<button class="card-del-btn" onclick="deleteItemFromCard('${item.id}',event)" title="刪除"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>` : '';
-    return `<div class="item-card ${editMode?'edit-mode':''}" draggable="true" data-id="${item.id}" ondragstart="onCardDragStart(event,'${item.id}')" ondragover="onCardDragOver(event)" ondrop="onCardDrop(event,'${item.id}')" onclick="${action}">
+    return `<div class="item-card mx-card ${editMode?'edit-mode':''}" draggable="true" data-id="${item.id}" ondragstart="onCardDragStart(event,'${item.id}')" ondragover="onCardDragOver(event)" ondrop="onCardDrop(event,'${item.id}')" onclick="${action}">
       ${delBtn}
       ${visual}
-      <span class="ic-name">${item.name}</span>
-      ${item.isGift?'<span class="ic-gift">贈品</span>':`<span class="ic-price">${cur()}${item.price}</span>`}
-      ${hint?`<span class="ic-bundle">🎁 ${hint}</span>`:''}
+      <div class="mx-card-body">
+        <span class="ic-name" style="text-align:left">${item.name}</span>
+        ${item.isGift?'<span class="ic-gift">贈品</span>':`<span class="ic-price">${cur()}${item.price}</span>`}
+        ${hint?`<span class="ic-bundle">${hint}</span>`:''}
+      </div>
     </div>`;
   };
   if(activeTab==='全部'){
@@ -1561,10 +1571,10 @@ function rCart(){
     const {total:itemTotal,saved}=calcItemPrice(item,qty);
     total+=itemTotal; totalSaved+=saved;
     const badge=saved>0?`<span class="cart-bundle-badge">省${cur()}${saved}</span>`:'';
-    return`<div class="cart-row"><span class="cart-name">${item.emoji||''} ${item.name}${badge}</span><div class="qty-ctrl"><button class="qbtn" onclick="changeQty('${id}',-1)">−</button><span class="qnum">${qty}</span><button class="qbtn" onclick="changeQty('${id}',1)">+</button></div><span class="cart-sub">${cur()}${itemTotal}</span></div>`;
+    return`<div class="cart-row"><span class="cart-name">${item.name}${badge}</span><div class="qty-ctrl"><button class="qbtn" onclick="changeQty('${id}',-1)">−</button><span class="qnum">${qty}</span><button class="qbtn" onclick="changeQty('${id}',1)">+</button></div><span class="cart-sub">${cur()}${itemTotal}</span></div>`;
   }).join('');
   const gt=giftFor(total);
-  el.innerHTML=rows+(gt?`<div class="cart-row gift-line"><span class="cart-name">${gt.item.emoji||''} ${gt.item.name}<span class="cart-bundle-badge">滿${cur()}${gt.min}贈</span></span><span class="cart-sub">×1</span></div>`:'');
+  el.innerHTML=rows+(gt?`<div class="cart-row gift-line"><span class="cart-name">${gt.item.name}<span class="cart-bundle-badge">滿${cur()}${gt.min}贈</span></span><span class="cart-sub">×1</span></div>`:'');
   document.getElementById('totalVal').textContent=cur()+total;
   document.getElementById('checkoutBtn').disabled=false;
   if(bundleLine){
@@ -2134,6 +2144,7 @@ function addBundleRow(){_modalBundles.push({qty:2,price:0,enabled:true});renderB
 // 開關：開啟 = 套用，關閉 = 不套用（資料保留，之後可再開啟）
 function toggleBundle(i){_modalBundles[i].enabled=_modalBundles[i].enabled===false;renderBundleRows();}
 
+const PH_SVG='<svg class="ph-svg" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>';
 let _modalGift=false;
 function setGiftToggle(on){
   _modalGift=on;
@@ -2142,27 +2153,24 @@ function setGiftToggle(on){
 }
 function toggleGift(){setGiftToggle(!_modalGift);}
 let _currentEditImagePath=null;
-let _selectedEmoji=EMOJIS[0];
 let _previewDataUrl=null;
+let _photoFile=null;     // 新選的照片（已壓縮），儲存時才上傳
 function openAddItem(){
   document.getElementById('itemModalTitle').textContent='新增商品';document.getElementById('eid').value='';
   document.getElementById('iname').value='';document.getElementById('iprice').value='';setGiftToggle(false);
   document.getElementById('icat').value=activeTab==='全部'?'':activeTab;
-  document.getElementById('iimage').value='';
-  document.getElementById('iconPickerPanel').style.display='none';
-  _currentEditImagePath=null;_previewDataUrl=null;
+  _currentEditImagePath=null;_previewDataUrl=null;_photoFile=null;
   _modalBundles=[];renderBundleRows();
   document.getElementById('istockOnsite').value=0;document.getElementById('istockCloud').value=0;document.getElementById('istockSold').value=0;
   _stockEdited=[];applyLinkedInfo(null,null);
-  _selectedEmoji=EMOJIS[0];renderEmojiRow(_selectedEmoji);updateIconCircle();document.getElementById('itemModal').style.display='flex';
+  renderItemPhoto();fillCatList();document.getElementById('itemModal').style.display='flex';
 }
 function openEditItem(id){
   const item=S.items.find(i=>i.id===id);if(!item)return;
   document.getElementById('itemModalTitle').textContent='編輯商品';document.getElementById('eid').value=id;
   document.getElementById('iname').value=item.name;document.getElementById('iprice').value=item.isGift&&!item.price?'':item.price;setGiftToggle(!!item.isGift);
   document.getElementById('icat').value=item.cat;
-  document.getElementById('iimage').value='';
-  document.getElementById('iconPickerPanel').style.display='none';
+  _photoFile=null;
   _currentEditImagePath=item.image_path||null;
   _previewDataUrl=item.image_url||null;
   _modalBundles=item.bundles?JSON.parse(JSON.stringify(item.bundles)):[];renderBundleRows();
@@ -2172,7 +2180,7 @@ function openEditItem(id){
     if(document.getElementById('eid').value!==id)return;   // 視窗已經換成別的商品了
     applyLinkedInfo(info,item);
   });
-  _selectedEmoji=item.emoji||EMOJIS[0];renderEmojiRow(_selectedEmoji);updateIconCircle();document.getElementById('itemModal').style.display='flex';
+  renderItemPhoto();fillCatList();document.getElementById('itemModal').style.display='flex';
 }
 // ── 庫存：現場 + 雲端 + 已售出 必須等於周邊「數量」（沒連結周邊的商品不受限制）──
 // 周邊有開「多款式」時，每一款各自分配現場／雲端／已售出，且每款三項相加 = 該款數量
@@ -2288,68 +2296,46 @@ function updateStockHint(){
   else if(sum===q){hint.textContent=`數量 ${q}（來自周邊）`;hint.classList.remove('warn');}
   else{hint.textContent=`現場＋雲端＋已售出 = ${sum}，必須等於周邊數量 ${q}`;hint.classList.add('warn');}
 }
-function toggleIconPicker(){
-  const p=document.getElementById('iconPickerPanel');
-  p.style.display=p.style.display==='none'?'block':'none';
+// 照片區塊（跟周邊同樣式）：有照片就顯示，沒有就顯示灰色圖示
+function renderItemPhoto(){
+  document.getElementById('iphotoBox').innerHTML=_previewDataUrl?`<img src="${_previewDataUrl}">`:PH_SVG;
+  document.getElementById('removeImageBtn').style.display=_previewDataUrl?'flex':'none';
 }
-// 圓形圖示：有照片就顯示照片，否則顯示目前選的 emoji
-function updateIconCircle(){
-  const emojiEl=document.getElementById('iconCircleEmoji');
-  const imgEl=document.getElementById('iconCircleImg');
-  if(_previewDataUrl){
-    imgEl.src=_previewDataUrl;imgEl.style.display='block';emojiEl.style.display='none';
-  }else{
-    imgEl.style.display='none';emojiEl.style.display='block';emojiEl.textContent=_selectedEmoji||EMOJIS[0];
-  }
+// 照片先在手機／電腦上縮小再上傳（最長邊 1000px、JPEG），載入快、上傳也快
+async function compressImage(file,max=1000){
+  try{
+    const bmp=await createImageBitmap(file);
+    const k=Math.min(1,max/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+    if(!blob||blob.size>=file.size&&k===1) return file;
+    return new File([blob],'photo.jpg',{type:'image/jpeg'});
+  }catch(e){return file;}
 }
-function previewImage(input){
-  const file=input.files[0];if(!file)return;
+async function previewImage(input){
+  const f=input.files[0];input.value='';if(!f)return;
+  _photoFile=await compressImage(f);
   const reader=new FileReader();
-  reader.onload=e=>{
-    _previewDataUrl=e.target.result;
-    document.getElementById('removeImageBtn').style.display='flex';
-    updateIconCircle();
-  };
-  reader.readAsDataURL(file);
+  reader.onload=e=>{_previewDataUrl=e.target.result;renderItemPhoto();};
+  reader.readAsDataURL(_photoFile);
 }
 function removeItemImage(){
-  _currentEditImagePath=null;_previewDataUrl=null;
-  document.getElementById('iimage').value='';
-  document.getElementById('removeImageBtn').style.display='none';
-  updateIconCircle();
+  _currentEditImagePath=null;_previewDataUrl=null;_photoFile=null;
+  renderItemPhoto();
 }
-// 圖示列：預設 emoji ＋ 一格可自行輸入的空白格 ＋ 上傳照片 ＋ 移除照片（都在同一排）
-function renderEmojiRow(sel){
-  const isCustom=sel&&!EMOJIS.includes(sel);
-  const customTile=`<input id="customEmojiInput" class="emoji-opt custom-emoji-input ${isCustom?'sel':''}" type="text" maxlength="2" value="${isCustom?sel:''}" placeholder="" title="自行輸入圖示" oninput="onCustomEmojiInput(this.value)">`;
-  const presetTiles=EMOJIS.map(e=>`<div class="emoji-opt ${e===sel?'sel':''}" onclick="selectEmoji('${e}')">${e}</div>`).join('');
-  const photoTile=`<div class="emoji-opt" onclick="document.getElementById('iimage').click()" title="上傳照片"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>`;
-  const removeTile=`<div id="removeImageBtn" class="emoji-opt danger" style="display:${_previewDataUrl?'flex':'none'}" onclick="removeItemImage()" title="移除照片">×</div>`;
-  document.getElementById('emojiRow').innerHTML=customTile+presetTiles+photoTile+removeTile;
+// 分類建議：記帳與周邊的分類合併
+function allCats(){
+  const mx=typeof MX_ITEMS==='undefined'?[]:MX_ITEMS;     // 周邊的程式在後面的 script，登入很快時可能還沒載入
+  return [...new Set([...S.items.map(i=>i.cat),...mx.map(i=>i.category).filter(Boolean)])];
 }
-// 選 emoji 表示要用圖示、不用照片，所以順便清掉目前的照片預覽跟自訂輸入格
-function selectEmoji(e){
-  _selectedEmoji=e;_previewDataUrl=null;_currentEditImagePath=null;
-  document.getElementById('iimage').value='';
-  document.getElementById('removeImageBtn').style.display='none';
-  const custom=document.getElementById('customEmojiInput');if(custom){custom.value='';custom.classList.remove('sel');}
-  document.querySelectorAll('.emoji-opt').forEach(el=>{if(el.tagName!=='INPUT')el.classList.toggle('sel',el.textContent===e);});
-  updateIconCircle();
-}
-// 自訂輸入格：輸入任何不在預設清單內的圖示/字元
-function onCustomEmojiInput(val){
-  const v=val.trim();
-  _selectedEmoji=v||EMOJIS[0];_previewDataUrl=null;_currentEditImagePath=null;
-  document.getElementById('iimage').value='';
-  document.getElementById('removeImageBtn').style.display='none';
-  document.querySelectorAll('.emoji-opt').forEach(el=>{if(el.tagName!=='INPUT')el.classList.remove('sel');});
-  const custom=document.getElementById('customEmojiInput');if(custom)custom.classList.toggle('sel',!!v);
-  updateIconCircle();
+function fillCatList(){
+  document.getElementById('icatList').innerHTML=allCats().map(c=>`<option value="${c}">`).join('');
 }
 function closeItemModal(){document.getElementById('itemModal').style.display='none';}
 async function saveItem(){
   const name=document.getElementById('iname').value.trim();const price=parseInt(document.getElementById('iprice').value)||0;
-  const cat=document.getElementById('icat').value.trim()||'其他';const emoji=_selectedEmoji||EMOJIS[0];
+  const cat=document.getElementById('icat').value.trim()||'其他';
   if(!name||(!_modalGift&&price<1)){showToast('請填寫名稱與有效價格');return;}
   const bundles=_modalBundles.filter(b=>b.qty>=2&&b.price>0);
   const eid=document.getElementById('eid').value;
@@ -2382,16 +2368,15 @@ async function saveItem(){
 
   const prev=eid?S.items.find(i=>i.id===eid):null;
   let imagePath=_currentEditImagePath;
-  const file=document.getElementById('iimage').files[0];
+  const file=_photoFile;
   if(file){
-    const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
-    const path=`${Date.now()}_${Math.random().toString(36).slice(2,8)}.${ext}`;
+    const path=`${Date.now()}_${Math.random().toString(36).slice(2,8)}.${extOf(file)}`;
     const {error:upErr}=await sb.storage.from(PRODUCT_BUCKET).upload(path,file);
     if(upErr){console.error(upErr);return fail('圖片上傳失敗');}
     imagePath=path;
   }
 
-  const payload={name,price,is_gift:_modalGift,category:cat,emoji,image_url:imagePath||null,bundles:bundles.length?bundles:null,
+  const payload={name,price,is_gift:_modalGift,category:cat,image_url:imagePath||null,bundles:bundles.length?bundles:null,
                  stock_onsite:stock.onsite,stock_cloud:stock.cloud,stock_sold:stock.sold};
   if(stock.variants) payload.variants=stock.variants;
   else if(prev&&prev.variants) payload.variants=null;      // 周邊關掉多款式後，清掉舊的款式庫存
@@ -2489,6 +2474,10 @@ async function initAfterLogin(){
   await loadCloudDailyRecords();
   rAll();setPayMethod('cash');
   switchPanel('order');
+  if(document.readyState==='loading') await new Promise(r=>document.addEventListener('DOMContentLoaded',r));   // 周邊的程式在後面的 script
+  await mxLoadFromCloud();      // 分類要跟周邊合併；也要檢查照片
+  rAll();
+  if(await backfillPhotos()){await Promise.all([loadItemsFromCloud(),mxLoadFromCloud()]);rAll();}
 }
 async function checkSession(){
   const {data:{session}} = await sb.auth.getSession();
@@ -2619,10 +2608,10 @@ async function mxLoadFromCloud(){
 function renderMxAll(){renderMxTabs();renderMxGrid();}
 
 function renderMxTabs(){
-  const cats=Array.from(new Set(MX_ITEMS.map(i=>i.category).filter(Boolean))).sort();
+  const cats=allCats();
   const wrap=document.getElementById('mxTabsRow');
   let html=`<div class="tab ${mxCurrentTab==='all'?'on':''}" onclick="setMxTab('all')">全部</div>`;
-  html+=cats.map(c=>`<div class="tab ${mxCurrentTab===c?'on':''}" onclick="setMxTab('${mxEsc(c)}')">${mxEsc(c)}</div>`).join('');
+  html+=cats.map(c=>`<div class="tab ${mxCurrentTab===c?'on':''}" data-cat="${mxEsc(c)}" onclick="tabClick(event,'${mxEsc(c)}',true)" title="雙擊改名">${mxEsc(c)}</div>`).join('');
   wrap.innerHTML=html;
   document.getElementById('mxCatList').innerHTML=cats.map(c=>`<option value="${mxEsc(c)}">`).join('');
 }
@@ -2639,7 +2628,7 @@ function renderMxGrid(){
   list.forEach(it=>{
     const unitCost=(it.qty?(it.totalAmount||0)/it.qty:0);
     const url=mxPublicUrl(it.photoPath);
-    const photo=url?`<img src="${url}">`:'📦';
+    const photo=url?`<img src="${url}" loading="lazy" decoding="async">`:'📦';
     const sc=MX_STATUS_COLOR[it.status]||['var(--text3)','var(--s2)'];
     html+=`
     <div class="item-card mx-card" draggable="true" data-id="${it.id}" ondragstart="onMxCardDragStart(event,'${it.id}')" ondragover="onMxCardDragOver(event)" ondrop="onMxCardDrop(event,'${it.id}')" onclick="openMxEdit('${it.id}')">
@@ -2687,8 +2676,9 @@ function renderMxPhotoBox(){
   else{ box.innerHTML='📦'; }
   rmBtn.style.display = hasPhoto ? 'flex' : 'none';
 }
-function handleMxPhotoUpload(input){
-  const file=input.files[0];if(!file)return;
+async function handleMxPhotoUpload(input){
+  const f=input.files[0];if(!f)return;
+  const file=await compressImage(f);
   mxPhotoFile=file;mxPhotoRemoved=false;
   const reader=new FileReader();
   reader.onload=e=>{mxPhotoPreview=e.target.result;renderMxPhotoBox();};
@@ -3138,6 +3128,30 @@ async function syncPhotoTo(src,dst){
   return true;
 }
 
+// 已連結的記帳商品／周邊紀錄：一邊有照片、另一邊沒有 → 自動補過去（只補空白，不會蓋掉現有照片）
+// 平常只有「儲存」時才會同步照片，所以這裡補上舊資料；回傳是否有補
+async function backfillPhotos(){
+  let changed=false;
+  for(const m of MX_ITEMS){
+    const p=m.productId&&S.items.find(i=>i.id===m.productId);
+    if(!p) continue;
+    try{
+      if(m.photoPath&&!p.image_path){
+        const path=await copyUpload(PRODUCT_BUCKET,await downloadPhoto(MX_BUCKET,m.photoPath));
+        const {error}=await sb.from('products').update({image_url:path}).eq('id',p.id);
+        if(error){dropPhoto(PRODUCT_BUCKET,path);throw error;}
+        changed=true;
+      }else if(p.image_path&&!m.photoPath){
+        const path=await copyUpload(MX_BUCKET,await downloadPhoto(PRODUCT_BUCKET,p.image_path));
+        const {error}=await sb.from('merch_items').update({photo_path:path}).eq('id',m.id);
+        if(error){dropPhoto(MX_BUCKET,path);throw error;}
+        changed=true;
+      }
+    }catch(e){console.error(e);}
+  }
+  return changed;
+}
+
 // 周邊編輯視窗的「同步到記帳」選項：不同步／新增為記帳商品／記帳現有商品（依分類分組）
 function renderMxSyncOptions(selected){
   const sel=document.getElementById('mxSyncTo');
@@ -3169,7 +3183,7 @@ async function syncMerchToProduct(m){
     plan=reconcileStock({qty:Math.round(Number(m.qty))||0,variants:hasVariants(m.variants)?m.variants:null},
                         {onsite:0,sold:0,variants:null});
     const sort_order=await syncNextSortOrder('products');
-    const row={name:m.name,price,category,emoji:EMOJIS[0],image_url:null,bundles:null,sort_order,
+    const row={name:m.name,price,category,image_url:null,bundles:null,sort_order,
                stock_onsite:plan.onsite,stock_cloud:plan.cloud,stock_sold:plan.sold};
     if(plan.variants) row.variants=plan.variants;
     const {data,error}=await sb.from('products').insert(row).select('id').single();
