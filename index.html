@@ -468,6 +468,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 .toggle-switch.on .knob{transform:translateX(14px)}
 .gift-price-row{display:flex;align-items:center;gap:8px}
 .gift-price-row input{flex:1;min-width:0}
+.photo-over{outline:2px dashed var(--accent);outline-offset:-4px}
 .item-photo-box{position:relative;width:100%;max-width:200px;margin:0 auto 10px}
 .item-photo-box .mx-photo-main{font-size:0}
 .item-photo-box .rm{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;border:none;background:var(--danger);color:#fff;cursor:pointer;font-size:12px;display:none;align-items:center;justify-content:center;padding:0}
@@ -935,6 +936,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
       <button class="modal-icon-btn" onclick="closeMxModal()" title="返回"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
       <h3 id="mxModalTitle">新增紀錄</h3>
       <div class="modal-header-actions">
+        <button class="modal-icon-btn" id="mxDupBtn" onclick="duplicateMxItem()" title="複製這筆紀錄" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
         <button class="modal-icon-btn danger" id="mxDelBtn" onclick="confirmDeleteMxItem()" title="刪除" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         <button class="modal-icon-btn primary" onclick="saveMxItem()" title="儲存"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
       </div>
@@ -1039,6 +1041,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
       <button class="modal-icon-btn" onclick="closeItemModal()" title="取消"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
       <h3 id="itemModalTitle">編輯商品</h3>
       <div class="modal-header-actions">
+        <button class="modal-icon-btn" id="itemDupBtn" onclick="duplicateItem()" title="複製這個商品" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
         <button class="modal-icon-btn primary" onclick="saveItem()" title="儲存"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
       </div>
     </div>
@@ -2156,7 +2159,7 @@ let _currentEditImagePath=null;
 let _previewDataUrl=null;
 let _photoFile=null;     // 新選的照片（已壓縮），儲存時才上傳
 function openAddItem(){
-  document.getElementById('itemModalTitle').textContent='新增商品';document.getElementById('eid').value='';
+  document.getElementById('itemModalTitle').textContent='新增商品';document.getElementById('eid').value='';document.getElementById('itemDupBtn').style.display='none';
   document.getElementById('iname').value='';document.getElementById('iprice').value='';setGiftToggle(false);
   document.getElementById('icat').value=activeTab==='全部'?'':activeTab;
   _currentEditImagePath=null;_previewDataUrl=null;_photoFile=null;
@@ -2167,7 +2170,7 @@ function openAddItem(){
 }
 function openEditItem(id){
   const item=S.items.find(i=>i.id===id);if(!item)return;
-  document.getElementById('itemModalTitle').textContent='編輯商品';document.getElementById('eid').value=id;
+  document.getElementById('itemModalTitle').textContent='編輯商品';document.getElementById('eid').value=id;document.getElementById('itemDupBtn').style.display='flex';
   document.getElementById('iname').value=item.name;document.getElementById('iprice').value=item.isGift&&!item.price?'':item.price;setGiftToggle(!!item.isGift);
   document.getElementById('icat').value=item.cat;
   _photoFile=null;
@@ -2313,8 +2316,11 @@ async function compressImage(file,max=1000){
     return new File([blob],'photo.jpg',{type:'image/jpeg'});
   }catch(e){return file;}
 }
-async function previewImage(input){
-  const f=input.files[0];input.value='';if(!f)return;
+function previewImage(input){
+  const f=input.files[0];input.value='';
+  if(f) setItemPhoto(f);
+}
+async function setItemPhoto(f){
   _photoFile=await compressImage(f);
   const reader=new FileReader();
   reader.onload=e=>{_previewDataUrl=e.target.result;renderItemPhoto();};
@@ -2676,19 +2682,79 @@ function renderMxPhotoBox(){
   else{ box.innerHTML='📦'; }
   rmBtn.style.display = hasPhoto ? 'flex' : 'none';
 }
-async function handleMxPhotoUpload(input){
-  const f=input.files[0];if(!f)return;
+function handleMxPhotoUpload(input){
+  const f=input.files[0];input.value='';
+  if(f) setMxPhoto(f);
+}
+async function setMxPhoto(f){
   const file=await compressImage(f);
   mxPhotoFile=file;mxPhotoRemoved=false;
   const reader=new FileReader();
   reader.onload=e=>{mxPhotoPreview=e.target.result;renderMxPhotoBox();};
   reader.readAsDataURL(file);
-  input.value='';
 }
 function removeMxPhoto(){
   mxPhotoFile=null;mxPhotoPreview=null;mxPhotoRemoved=true;
   document.getElementById('mxPhotoInput').value='';
   renderMxPhotoBox();
+}
+
+// ── 貼上／拖曳圖片：商品視窗與周邊視窗的照片區都可以 ──
+const imageOf=list=>[...(list||[])].map(x=>x.getAsFile?(x.kind==='file'?x.getAsFile():null):x).find(f=>f&&f.type&&f.type.startsWith('image/'))||null;
+const isOpen=id=>document.getElementById(id).style.display==='flex';
+document.addEventListener('paste',e=>{
+  const f=imageOf(e.clipboardData&&e.clipboardData.items);if(!f)return;
+  if(isOpen('itemModal')){e.preventDefault();setItemPhoto(f);}
+  else if(isOpen('mxItemModal')){e.preventDefault();setMxPhoto(f);}
+});
+function bindPhotoDrop(boxId,onFile){
+  const box=document.getElementById(boxId);
+  box.addEventListener('dragover',e=>{e.preventDefault();box.classList.add('photo-over');});
+  box.addEventListener('dragleave',()=>box.classList.remove('photo-over'));
+  box.addEventListener('drop',e=>{
+    e.preventDefault();box.classList.remove('photo-over');
+    const f=imageOf(e.dataTransfer.files);if(f) onFile(f);
+  });
+  box.title='點擊選擇，或拖曳、貼上圖片';
+}
+bindPhotoDrop('iphotoBox',setItemPhoto);
+bindPhotoDrop('mxPhotoMain',setMxPhoto);
+
+// ── 複製：把目前這筆當範本開成一筆新的（照片會另存一份，庫存／款式不帶過去）──
+const withExt=(blob)=>new File([blob],'photo.'+extOf(blob),{type:blob.type||'image/jpeg'});
+async function duplicateItem(){
+  const id=document.getElementById('eid').value;
+  const item=S.items.find(i=>i.id===id);if(!item)return;
+  const name=document.getElementById('iname').value,price=document.getElementById('iprice').value,
+        cat=document.getElementById('icat').value,gift=_modalGift,bundles=JSON.parse(JSON.stringify(_modalBundles));
+  const hadPhoto=!!_previewDataUrl,oldFile=_photoFile,oldPrev=_previewDataUrl,path=_currentEditImagePath;
+  openAddItem();
+  document.getElementById('itemModalTitle').textContent='新增商品（複製）';
+  document.getElementById('iname').value=name+' 複製';
+  document.getElementById('iprice').value=price;document.getElementById('icat').value=cat;
+  setGiftToggle(gift);_modalBundles=bundles;renderBundleRows();
+  if(hadPhoto){
+    try{
+      const blob=oldFile||await downloadPhoto(PRODUCT_BUCKET,path);
+      _photoFile=withExt(blob);_previewDataUrl=URL.createObjectURL(_photoFile);renderItemPhoto();
+    }catch(e){console.error(e);showToast('照片複製失敗，請重新選擇');}
+  }
+}
+async function duplicateMxItem(){
+  const it=MX_ITEMS.find(i=>i.id===mxEditingId);if(!it)return;
+  const keepFile=mxPhotoFile,keepPath=mxPhotoRemoved?null:mxPhotoPath,keepPrev=mxPhotoPreview;
+  const vars=mxVariants.map(v=>({...v,id:mxUid()}));
+  mxEditingId=null;mxPhotoPath=null;mxPhotoFile=null;mxPhotoPreview=null;mxPhotoRemoved=false;
+  document.getElementById('mxModalTitle').textContent='新增紀錄（複製）';
+  document.getElementById('mxDelBtn').style.display='none';document.getElementById('mxDupBtn').style.display='none';
+  document.getElementById('mxName').value=document.getElementById('mxName').value+' 複製';
+  renderMxSyncOptions('__new__');            // 複製出來的是新紀錄：預設同步成新的記帳商品
+  mxVariants=vars;renderMxVariants();applyMxVariantQty();
+  renderMxPhotoBox();
+  try{
+    const blob=keepFile||(keepPath?await downloadPhoto(MX_BUCKET,keepPath):null);
+    if(blob){mxPhotoFile=withExt(blob);mxPhotoPreview=URL.createObjectURL(mxPhotoFile);renderMxPhotoBox();}
+  }catch(e){console.error(e);showToast('照片複製失敗，請重新選擇');}
 }
 
 // ── 多款式：各款數量加總 = 下單數量（款式的 id 是固定的，改名也不會跟記帳那邊的庫存對不上）──
@@ -2755,7 +2821,7 @@ function openMxAdd(){
   mxEditingId=null;mxPhotoPath=null;mxPhotoFile=null;mxPhotoPreview=null;mxPhotoRemoved=false;
   mxActualPriceTouched=false;mxCurrentCurrency='TWD';
   document.getElementById('mxModalTitle').textContent='新增紀錄';
-  document.getElementById('mxDelBtn').style.display='none';
+  document.getElementById('mxDelBtn').style.display='none';document.getElementById('mxDupBtn').style.display='none';
   document.getElementById('mxName').value='';
   document.getElementById('mxCategory').value='';
   document.getElementById('mxVendor').value='';
@@ -2780,7 +2846,7 @@ function openMxEdit(id){
   mxActualPriceTouched=true;mxCurrentCurrency=it.currency||'TWD';
   const divisor=mxCurMul(); // stored values are canonical TWD; divide to show in the saved currency
   document.getElementById('mxModalTitle').textContent='編輯紀錄';
-  document.getElementById('mxDelBtn').style.display='flex';
+  document.getElementById('mxDelBtn').style.display='flex';document.getElementById('mxDupBtn').style.display='flex';
   document.getElementById('mxName').value=it.name||'';
   document.getElementById('mxCategory').value=it.category||'';
   document.getElementById('mxVendor').value=it.vendor||'';
