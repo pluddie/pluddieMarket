@@ -161,6 +161,12 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
   cursor:pointer;text-align:center;
   transition:all .12s;position:relative;user-select:none;
 }
+.ic-qty{position:absolute;top:8px;right:8px;z-index:2;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#E5484D;color:#fff;font-size:13px;font-weight:700;display:none;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.ic-ctrl{position:absolute;right:8px;bottom:8px;display:none;gap:6px;z-index:2}
+.ic-ctrl button{width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-size:17px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.ic-ctrl button:active{background:var(--accent-bg)}
+.item-card.in-cart:not(.edit-mode) .ic-qty{display:flex}
+.item-card.in-cart:not(.edit-mode) .ic-ctrl{display:flex}
 .item-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.07)}
 .item-card:active{transform:scale(.97)}
 .item-card.edit-mode{border-style:dashed;border-color:var(--accent)}
@@ -689,13 +695,16 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
   /* 手機：側邊選單併入頂部列；點單／歷史／設定改成底部分頁 */
   .pl-shell{flex-direction:column;height:100%}
   .pl-sidebar{display:none}
-  .pl-topheader{flex-wrap:wrap;padding:8px 12px;gap:6px 8px;justify-content:flex-start}
-  .pl-topheader h1{font-size:17px;flex:1;order:1}
-  .pl-topnav{display:flex;gap:4px;order:2}
-  .pl-tn{display:flex;align-items:center;gap:4px;border:1px solid var(--border);background:var(--surface);color:var(--text2);border-radius:var(--rp);padding:5px 11px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+  .pl-topheader{flex-wrap:nowrap;padding:8px 10px;gap:6px;justify-content:flex-start}
+  .pl-topheader h1{font-size:15px;flex:0 0 auto}
+  .pl-topnav{display:flex;gap:4px}
+  .pl-tn{display:flex;align-items:center;border:1px solid var(--border);background:var(--surface);color:var(--text2);border-radius:var(--rp);padding:4px 9px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .pl-tn svg{display:none}
   .pl-tn.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  #mxTopSettingsBtn{order:2}
-  .date-input-wrap{order:3;flex-basis:100%;justify-content:flex-end}
+  .date-input-wrap{flex:1;min-width:0;justify-content:flex-end;gap:4px}
+  .date-picker-input{flex:1;min-width:0;max-width:130px;font-size:12px;padding:4px 6px}
+  .today-btn{font-size:11px;padding:4px 8px;white-space:nowrap}
+  #mxTopSettingsBtn{margin-left:auto;width:30px;height:30px}
   .banner-header{height:84px;max-height:84px}
   .app{position:relative}
   .right{position:absolute;inset:0}
@@ -1521,12 +1530,14 @@ function rGrid(){
     const delBtn = editMode ? `<button class="card-del-btn" onclick="deleteItemFromCard('${item.id}',event)" title="刪除"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>` : '';
     return `<div class="item-card mx-card ${editMode?'edit-mode':''}" draggable="true" data-id="${item.id}" ondragstart="onCardDragStart(event,'${item.id}')" ondragover="onCardDragOver(event)" ondrop="onCardDrop(event,'${item.id}')" onclick="${action}">
       ${delBtn}
+      <span class="ic-qty"></span>
       ${visual}
       <div class="mx-card-body">
         <span class="ic-name" style="text-align:left">${item.name}</span>
         ${item.isGift?'<span class="ic-gift">贈品</span>':`<span class="ic-price">${cur()}${item.price}</span>`}
         ${hint?`<span class="ic-bundle">${hint}</span>`:''}
       </div>
+      <div class="ic-ctrl"><button onclick="event.stopPropagation();changeQty('${item.id}',-1)" title="減少">−</button><button onclick="event.stopPropagation();changeQty('${item.id}',1)" title="增加">+</button></div>
     </div>`;
   };
   if(activeTab==='全部'){
@@ -1538,6 +1549,7 @@ function rGrid(){
       filtered().map(cardHTML).join('')+
       `<div class="add-card" onclick="openAddItem()"><span style="font-size:24px">＋</span><span>新增</span></div>`;
   }
+  syncCardQty();
 }
 
 // ── DRAG TO REORDER ──
@@ -1564,6 +1576,14 @@ async function persistItemOrder(){
 }
 
 // ── CART ──
+// 商品卡片上的數量：右上角紅圈 + 右下角 −／+（只在加入訂單後出現）
+function syncCardQty(){
+  document.querySelectorAll('#itemsGrid .item-card[data-id]').forEach(c=>{
+    const q=S.cart[c.dataset.id]||0,b=c.querySelector('.ic-qty');
+    if(!b)return;
+    b.textContent=q;c.classList.toggle('in-cart',q>0);
+  });
+}
 function addCart(id){S.cart[id]=(S.cart[id]||0)+1;rCart();updateCartBadge();if(activePanel!=='order')switchPanel('order');}
 function changeQty(id,d){const n=(S.cart[id]||0)+d;if(n<=0)delete S.cart[id];else S.cart[id]=n;rCart();updateCartBadge();}
 function clearCart(){S.cart={};rCart();updateCartBadge();}
@@ -1600,6 +1620,7 @@ function rCart(){
   const strip=document.getElementById('cartStrip'),cnt=keys.reduce((a,k)=>a+S.cart[k],0);
   strip.classList.toggle('show',cnt>0);
   strip.innerHTML=`<span>已選 ${cnt} 件 · ${cur()}${total}</span><span>查看點單 ›</span>`;
+  syncCardQty();
   document.getElementById('checkoutBtn').disabled=false;
   if(bundleLine){
     if(totalSaved>0){bundleLine.style.display='flex';document.getElementById('bundleSaveVal').textContent='-'+cur()+totalSaved;}
