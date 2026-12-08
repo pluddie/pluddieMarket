@@ -1,7 +1,7 @@
 <html lang="zh-TW" style="--text: #2C1D0E; --accent: #8B5E3C; --accent2: #C08B5C; --bg: #FAF5EF; --surface: #FFFFFF; --border: #DDD0C0; --border2: #bcb1a3; --text2: #7A6553; --text3: #B3A090; --accent-bg: #f1ece8; --accent2-bg: #f7f1eb; --s2: #fdfbf9; --s3: #fcf8f4;"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#772400">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PLUDDIE">
@@ -48,7 +48,6 @@
 /* ===== BODY / APP SHELL ===== */
 html,body{height:100%;overflow:hidden}
 html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
-body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16px}
 
 .app{
@@ -130,8 +129,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
   display:flex;align-items:center;gap:8px;
 }
 .tabs-wrap{display:flex;gap:7px;flex-wrap:nowrap;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.tabs-wrap::-webkit-scrollbar,#mxTabsRow::-webkit-scrollbar{display:none}
-#mxTabsRow{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs-wrap::-webkit-scrollbar{display:none}
 .tab{flex-shrink:0}
 .edit-toggle-btn{flex-shrink:0}
 .tab{
@@ -471,7 +469,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 .mf.readonly input{background:var(--s2);color:var(--text2)}
 .mf input:focus,.mf select:focus,.mf textarea:focus{outline:none;border-color:var(--border2)}
 .mf textarea{resize:vertical;min-height:56px;line-height:1.5}
-.icon-picker-panel{margin-top:8px;padding:10px;background:var(--s2);border-radius:var(--r)}
 
 /* bundle editor in modal */
 .bundle-section{margin-top:8px}
@@ -571,28 +568,10 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
   .ic-name{font-size:12px}
   .ic-price{font-size:14px}
 
-  /* Mobile panel close btn */
-  .mobile-panel-header{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:12px 16px;border-bottom:1px solid var(--border);
-    background:var(--surface);flex-shrink:0;
-  }
-  .mobile-panel-close{
-    width:34px;height:34px;border-radius:var(--r);
-    border:1px solid var(--border);background:var(--surface);
-    cursor:pointer;display:flex;align-items:center;justify-content:center;
-    font-size:20px;color:var(--text2);
-  }
-
   /* Stats bar on mobile - show at bottom of left */
   .stats-bar{position:relative;border-top:1px solid var(--border)}
 }
 
-/* Show mobile panel header only on mobile */
-.mobile-panel-header{display:none}
-@media(max-width:768px){
-  .mobile-panel-header{display:flex}
-}
 .login-screen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center}
 .login-box{background:var(--surface);padding:32px;border-radius:var(--rl);width:300px;max-width:88vw;box-shadow:0 4px 20px rgba(0,0,0,.08);border:1px solid var(--border)}
 .login-box h2{font-size:19px;margin-bottom:18px;text-align:center}
@@ -603,7 +582,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 /* ===== SIDEBAR SHELL / UNIFIED TOP HEADER ===== */
 .pl-shell{display:flex;height:100vh;width:100%}
 .pl-sidebar{width:76px;flex-shrink:0;background:#7C4B35;border-right:none;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:6px}
-.pl-logo{font-size:19px;font-weight:900;color:#F5E9DE;margin-bottom:8px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
+.pl-logo{object-fit:cover;font-size:19px;font-weight:900;color:#F5E9DE;margin-bottom:8px;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
 .pl-side-btn{width:60px;padding:10px 4px;border-radius:var(--r);border:none;background:transparent;color:rgba(255,255,255,.75);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-family:var(--font);font-weight:500;transition:all .12s}
 .pl-side-btn .ic{line-height:1;display:flex}
 .pl-side-btn:hover{background:rgba(255,255,255,.14);color:#fff}
@@ -612,6 +591,15 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 .pl-topheader{padding:14px 22px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
 .pl-topheader h1{font-size:19px;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
 .pl-topnav,.pos-bnav,.cart-strip{display:none}
+.pl-topheader h1{display:flex;align-items:center;gap:8px}
+.pl-topheader h1 img{width:28px;height:28px;border-radius:8px;flex:none}
+.seg{position:relative;background:var(--accent-bg);border-radius:10px;overflow:hidden;isolation:isolate}
+.seg .ind{position:absolute;left:0;top:0;background:var(--accent);pointer-events:none;transition:transform .3s cubic-bezier(.25,.8,.25,1),width .3s cubic-bezier(.25,.8,.25,1),height .3s cubic-bezier(.25,.8,.25,1)}
+.pl-tn{position:relative;z-index:1;border:none;background:transparent;color:var(--text2);padding:8px 14px;font-size:12.5px;font-weight:600;white-space:nowrap;font-family:inherit;cursor:pointer;border-radius:0;transition:color .2s}
+.pl-tn.on{color:#fff}
+.tabs-wrap.fade-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent)}
+.tabs-wrap.fade-l{-webkit-mask-image:linear-gradient(to right,transparent,#000 32px);mask-image:linear-gradient(to right,transparent,#000 32px)}
+.tabs-wrap.fade-l.fade-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent)}
 .pl-view{flex:1;overflow:hidden;display:flex;min-height:0}
 .pl-view .app{height:100%;width:100%}
 .view-merch{width:100%;display:flex;flex-direction:column;overflow:hidden}
@@ -643,8 +631,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 #itemModal .mf{margin-bottom:8px}
 #itemModal .mf label{font-size:12px;margin-bottom:2px}
 #itemModal .mf>input,#itemModal .mf select,#itemModal .stock-row input{padding:6px 10px;font-size:14px}
-#itemModal .icon-picker-panel{margin-top:6px;padding:8px}
-#itemModal .bundle-section{margin-top:0}
+#itemModal #itemModal .bundle-section{margin-top:0}
 #itemModal .bundle-section-title{margin-bottom:2px}
 #itemModal .bundle-row{padding:3px 0;gap:6px}
 #itemModal .bundle-in{padding:4px 8px;font-size:14px}
@@ -693,24 +680,21 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 }
 @media(max-width:768px){
   /* 手機：側邊選單併入頂部列；點單／歷史／設定改成底部分頁 */
-  .pl-shell{flex-direction:column;height:100%}
+  .pl-shell{position:fixed;inset:0;height:auto;flex-direction:column;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
   .pl-sidebar{display:none}
-  .pl-topheader{flex-wrap:nowrap;padding:8px 10px;gap:6px;justify-content:flex-start}
-  .pl-topheader h1{font-size:15px;flex:0 0 auto}
-  .pl-topnav{display:flex;gap:4px}
-  .pl-tn{display:flex;align-items:center;border:1px solid var(--border);background:var(--surface);color:var(--text2);border-radius:var(--rp);padding:4px 9px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
-  .pl-tn svg{display:none}
-  .pl-tn.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .date-input-wrap{flex:1;min-width:0;justify-content:flex-end;gap:4px}
-  .date-picker-input{flex:1;min-width:0;max-width:130px;font-size:12px;padding:4px 6px}
-  .today-btn{font-size:11px;padding:4px 8px;white-space:nowrap}
-  #mxTopSettingsBtn{margin-left:auto;width:30px;height:30px}
+  .pl-topheader{flex-wrap:nowrap;padding:max(8px,env(safe-area-inset-top)) 12px 8px;gap:8px;justify-content:flex-start}
+  .pl-topheader h1{font-size:16px;flex:0 1 auto;min-width:0}
+  .pl-topnav{display:flex;margin-left:auto}
+  .pl-tn{padding:8px 13px}
+  #mxTopSettingsBtn{width:32px;height:32px}
+  #panel-order>.date-input-wrap{padding:10px 16px 0;justify-content:flex-start;flex-shrink:0}
+  #panel-order>.date-input-wrap .date-picker-input{flex:1;max-width:none;font-size:14px;padding:6px 10px}
   .banner-header{height:84px;max-height:84px}
   .app{position:relative}
   .right{position:absolute;inset:0}
-  .panel-tabs,.mobile-panel-header{display:none}
+  .panel-tabs{display:none}
   .items-grid,.items-grid.mx-grid{grid-template-columns:repeat(2,1fr)}
-  .pos-bnav{display:flex;flex-shrink:0;background:var(--surface);border-top:1px solid var(--border)}
+  .pos-bnav{display:flex;flex-shrink:0;background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
   .pl-shell[data-app="merch"] .pos-bnav{display:none}
   .bn{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;border:none;background:none;color:var(--text3);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
   .bn.on{color:var(--accent)}
@@ -737,7 +721,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 
 <div class="pl-shell" id="plShell" data-app="pos" style="display:none">
   <nav class="pl-sidebar">
-    <div class="pl-logo">P</div>
+    <img class="pl-logo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCABgAGADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDwyivUfh34V0ebQLfU721S8nuMsBJyqAEgADpnjqateKfAVhqAik0mOGwmDgSAAhGTvwOjDt618Xc/RbnkgBIJAJx19qK+hdPsLOws0tLS2jihQYChRz7n1P1rg/G/gqe916CTRLOOKKdCbhshYo2B6/iOwHai4XPNqK63xD4D1TSdPa+SeG8ijGZRGpDIPXB6iuSpjCiigAkgAZJ4FABRXT6R4F8QahEJTBHZxtyDcttJH+6AT+dX5fhrrirmO6sJD6b2H81pXC5xNFaOtaHq2jvjULKSFScLJ95G+jDis6mB9ZeEfBUt9aRSMFsNPAxEqIAWH+yvQD3rtrLwhoFqBmy+0MP4p3Lfp0/St4AAAAAADAA7UV5M685Pc8apiJze9jNk0DRHQo2k2eD6RAfqK5vXvAcEimbR5DC//PGRsqfo3Ufjmu2oqY1ZxejJjWnF3TPBNfil0+1vo7y3kDwwv5kRXk/KeMd8185jpj0r7f8AiLo6XukNfxpi5tBuyBy0fcfh1H4189/FPRbGbQJtVWGOO7typ8xRgupYAg+vXIr0qNVTjc9ShVVSNzyeGOSaVYoo3kkc4VVGST6ACvXPAHhGHSLZL/UIVfUnGQG58geg/wBr1P4CuY+DiW58Q3LSFfPW2Pk56/eG7Hvj+ter1o2bNhRRRxnGRn0pEjJ4op4XhnjSWJxhkdcqw9wa8e+IvhpNC1BJ7QEWNyT5ak58th1XPp3H/wBavZKz/EGj2WuacbK+Vim7crIcMjdiPzoTGmeq6l8QtOtdSe1hs5rmKNirzK4GSOu0HqPyrrbK5hvbOG7tn3wzIHRvUGvM774e6wNQZbSW2ktmclZXk2lR7jGc/SvRtEsE0vSLXT0cuIIwm4jG49SfzJrixEKMYr2b1OLGU8LGEXRd2cdBbePU+Mt1fXF2B4M+w4jQypsDbB/D94OH3EseNveoPip/wmGv6LpE3w01aF1+3ZuprW7jAKAYHzZwVDZ3KOTxwa7nWbYXmkXtobaK6E8DxGCSQxpKGUgqWAJUHOMgHFc18IPC0/g/wcujXNpZ28ouJJT9muXmD7jwSWVeQAFwBj5Qe5ojVSSqWV42VraPzZ5ljrZYxLC8MmGDqVb0ORg18o/GF9Vj01LeCFTpu8faJVOW3gnapHZehz3NfVOpXUdjp9xeSnCQxlz+A4H54r5y8f3MEfha9jnw0t0nkwxj70kjHgAd+earB31PSwN9Ty/4c2lzdeLrJrbcogfzZXH8KDr+ecfjX0bPqEPhT4XyeKj4TTxDd/2okEERVvlUgAk7QTjIIAxjcRXA+CPD8fh/SREwVrubD3Dj17KPYf4mvoP4N30c/hVrNWxLazsGAPO1juB/mPwr18Goyq6izKco0bx7lHXbvSdX0TxRq83hP7XeeHmeJIFciS4ZbeObb8mCMGTbjn7px6VJ4Nv9J1n4Q2eveIPDVvpNu9s0stoIz8gDEBkJAb5sAjPPzCtLXLjVvDV3O/hjwPca3/aUzXV3JDqUUGJyqplhIcgFUXlemOlXm03U9d8EHTfErWsOpXVvi5NnloopM7gF3csF+UZ74PTNevKEdWkrng06nvRU21G667d7Hnnh3W/BF/ef2NP4Y+xw3ThI7lp/MdWJwuT1Xn0OKxPHejW+g+I5dOtZJHhWNHXzCCw3DoSK6LQPhfqVtrcNzql7Ziyt5BKxidi0gU56EDaOOc9q5jxnqi6z4nvtQQ5ikk2xH/YUYU/jjP415eJjy01zKzufSfuXX/2eTcba6tq/Tc9X0y/tdSs0u7OUSRP+an0I7GrNeVanBqng7VwtndvskQMr7flkHcMvTIrW0/x7fyOsMmkx3MrcAQMwZvwwa8CWHb1hqjklhm/ehqjv6RiFUsxAUDJJOABXCX3j27hkaEaMIZVOGWaQ5U+4wKoWdzrvjO8exku1t7VV3yiNMIBnjI6sc+pqVQla8tESsNK15aIXx94lTUj/AGbYPutUbMkg/wCWrDpj/ZH6mvEorGS6+ME32uRpY7aL7TCrHIUbVCgDtgnP4V2nxSvk8A30NpfQzXbXMJlt3iUKjgHBBJPBHGevUV5j4N8Rmfx8+o6k6R/bUMOc4WPONg+nygfjXoUopR93Y9KjGKh7ux6zWn4b1y+0DUhe2LLnG2SN/uyL6H/HtWZRVxk4u6KlFSXLLY9j0f4k6NeBI7q2vLa4YgBEj80MT2BXk/lXXWV5HdWxuBFcQoCci4haNuO+DzivH/hVpvneIE1SdWFtZksCB1kIwB+Gc/lXrlxd20ltJGJCC6Mo+U8ZGK9TD42LT9pNJo+dxuHhTny00zy3x14+k1aGTTdJR4LJ/lklbh5h6Y/hU/mfauEp88MltO9vKpWSJijA9iODTK82pVlVfNJnvUaMKMeWC0Pb9RsLPUbfyL23SePOQGHQ+oPUVFpekabpm42FnHCzcFhksfxPNXqK8XmdrXPJ5na19DM1jQdK1Zg97ahpFGBIrFWx6ZHUfWl0y00nRWi060VIJLne6KSS8uwDccnrgEVpVheK/wBze6BfD/ljqqRMf9mZHiP6slNNv3bj5pNct9Dzn9rLShd+A7DU0TdLY36rkDnZKpUj/voJXhWmeAdXuBN9sKWe1AY9xD72PY4PGO9fTH7Q4P8AwqLWJVALQvbzLn1WdDXl2japaavYpeWkqsGHzrnlG7qR2r1MClKGvQ9vKoRqQal0OLg8SeKfC1tDb61YLdQt8sLvL8wx/DuXOfx5r2jwDpttqfw/Xxlr0E1vE0UlylrDJy0S52kkgHLYOBx1FeLfFe+W5itLC3VnCysWlCnZvxgIG6FhnJA6cV9M+IbSPTPAulaFCoVHm0/TlA/umWMN/wCOq1LFvkaUepljpKnJRgzp7G2gs7SO3toFgiQcRqPu+v4+9TUrHLE+pzSV5R4++5zvibwnZazL9pSQ2t0RhnVch/8AeHr71i2/w8PmA3OqAp3EcOCfzNd5RWka04qyZrGvUirJhRRRWZiFYHxAYReF5bnOPs9zazg/7txGf8a365L4x3X2L4Ya9dhQxhtlcKT1IkQgVUFeSRUPiRk/tI3cVp8ItajkIDXDw28Y9WMqn+Sk/hXgHwIhM/iDVo1wHfTHVSexLKAaj+LnxR1T4gPbQS2cenafbOZEto5C5aQ8b2YgZwMgDHGT61N8B5vs2t6xc7d3k6Y0m3OM7WBx+le3ltNwnFSDMqc6WWVV1/4KL/xjuLLSbPw54VtAqx2ISeTH8IGFH4n52NfSfigLc3/hqNSCr6ss/wBQkEzg/niviTX9UvNc1S51O+cNcXJ3HHRRjAUewGBX2H4e8QeG9ftPAz6HqUN1IsEvmxGXM0bJa7G3r1BBOM+/vU46Drt1YuyiKlhJYPDU6ctXq2/N6v8AE7aiiivEEFFFFAH/2Q==" alt="">
     <button class="pl-side-btn on" id="sideBtnPos" onclick="switchApp('pos')">
       <span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg></span>
       <span>記帳</span>
@@ -749,10 +733,10 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
   </nav>
   <div class="pl-main">
     <div class="pl-topheader">
-      <h1 id="plPageTitle">pluddieMarket</h1>
-      <div class="pl-topnav">
-        <button class="pl-tn on" id="topBtnPos" onclick="switchApp('pos')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg><span>記帳</span></button>
-        <button class="pl-tn" id="topBtnMerch" onclick="switchApp('merch')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M3 8h18"/><path d="M12 8v13"/><path d="M7.5 8C6 8 5 6.8 5 5.5S6 3 7.5 3 10 4.8 10 6c0 .7-.2 1.4-.6 2"/><path d="M16.5 8C18 8 19 6.8 19 5.5S18 3 16.5 3 14 4.8 14 6c0 .7.2 1.4.6 2"/></svg><span>周邊</span></button>
+      <h1><img src="data:image/jpeg;base64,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" alt="">pluddieMarket</h1>
+      <div class="pl-topnav seg" id="topNav" role="tablist" aria-label="切換頁面"><span class="ind" aria-hidden="true"></span>
+        <button class="pl-tn on" id="topBtnPos" role="tab" onclick="switchApp('pos')"><span>記帳</span></button>
+        <button class="pl-tn" id="topBtnMerch" role="tab" onclick="switchApp('merch')"><span>周邊</span></button>
       </div>
       <div class="date-input-wrap" id="posDateWrap">
         <input type="date" id="datePickerInput" class="date-picker-input" onchange="onDateChange(this.value)">
@@ -765,7 +749,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
   <!-- ===== LEFT: Product List ===== -->
   <div class="left" id="leftPanel">
     <!-- Banner Header -->
-    <div class="banner-header" id="bannerHeader">
+    <div class="banner-header">
       <div class="banner-default" id="bannerDefault" style="display: none;">
         <span class="banner-default-sub">點選右上角 🖼 上傳 Banner 圖片</span>
       </div>
@@ -796,12 +780,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 
   <!-- ===== RIGHT: Order/History/Settings ===== -->
   <div class="right" id="rightPanel">
-    <!-- Mobile panel close header -->
-    <div class="mobile-panel-header">
-      <span style="font-size:15px;font-weight:600;color:var(--text2)" id="mobilePanelTitle">設定</span>
-      <button class="mobile-panel-close" onclick="closeMobilePanel()">✕</button>
-    </div>
-
     <!-- Panel Tabs (order / hist / settings) -->
     <div class="panel-tabs">
       <div class="ptab" id="ptab-order" onclick="switchPanel('order')">點單</div>
@@ -813,7 +791,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
     <div id="panel-order" style="display: none; flex-direction: column; flex: 1 1 0%; overflow: hidden; min-height: 0px;">
       <div class="cart-scroll" id="cartScroll"></div>
       <div class="checkout-area" id="checkoutArea">
-        <div id="bundleSaveLine" class="t-line bundle-l" style="display: none;"><span id="bundleSaveLabel">組合優惠</span><span id="bundleSaveVal">-$100</span></div>
+        <div id="bundleSaveLine" class="t-line bundle-l" style="display: none;"><span>組合優惠</span><span id="bundleSaveVal">-$100</span></div>
         <div class="t-line main"><span>合計</span><span id="totalVal">$0</span></div>
         <div class="pay-method-row">
           <button class="pay-method-btn on cash-on" id="pmCash" onclick="setPayMethod('cash')">現金</button>
@@ -837,10 +815,10 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
         </div>
         <div class="hist-content" id="histContent" style="flex:1;overflow-y:auto;padding:14px 16px"></div>
         <!-- Summary section at bottom of history -->
-        <div style="padding:14px 16px" id="histSummarySection">
+        <div style="padding:14px 16px">
           <div class="hist-summary-section">
             <div class="sum-sec-title">全期統計</div>
-            <div class="sum-cards" id="sumCardsEl">
+            <div class="sum-cards">
               <div class="sum-card"><span class="sc-label">今日營業額</span><span class="sc-val" style="color:var(--accent)" id="sumTodayRev">$0</span></div>
               <div class="sum-card"><span class="sc-label">今日筆數</span><span class="sc-val" id="sumTodayCnt">0 筆</span></div>
               <div class="sum-card"><span class="sc-label">全期總營業額</span><span class="sc-val" id="sumTotalRev">$0</span></div>
@@ -943,7 +921,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 
 <!-- ===== MERCH VIEW (PLUDDIE 周邊) ===== -->
 <div class="view-merch" id="viewMerch" style="display:none">
-  <div class="tabs-row" id="mxTabsRow"></div>
+  <div class="tabs-row"><div class="tabs-wrap" id="mxTabsRow"></div></div>
   <div class="items-scroll">
     <div class="items-grid mx-grid" id="mxItemsGrid"></div>
   </div>
@@ -1483,12 +1461,18 @@ function rAll(){
   if(activePanel==='settings')rSettings();
 }
 
+// 分類列被切到的那一側用漸層淡出，不要硬切
+function updateTabFade(el){
+  const more=el.scrollWidth>el.clientWidth+1;
+  el.classList.toggle('fade-l',more&&el.scrollLeft>2);
+  el.classList.toggle('fade-r',more&&el.scrollLeft+el.clientWidth<el.scrollWidth-2);
+}
 function rTabs(){
   const box=document.getElementById('tabsEl'),x=box.scrollLeft;
   box.innerHTML=
     cats().map(c=>`<div class="tab ${c===activeTab?'on':''}" data-cat="${c}" onclick="tabClick(event,'${c}')" ${editMode&&c!=='全部'?'title="雙擊改名"':''}>${c}</div>`).join('')+
     `<div class="tab" style="border-style:dashed" onclick="openAddItem()">＋</div>`;
-  box.scrollLeft=x;
+  box.scrollLeft=x;updateTabFade(box);
 }
 // 雙擊分類（編輯模式）→ 就地改名；記帳與周邊同名的分類一起改
 function startTabRename(el){
@@ -1596,12 +1580,14 @@ function updateCartBadge(){
 
 function rCart(){
   const keys=Object.keys(S.cart);
+  syncCardQty();
   const el=document.getElementById('cartScroll');
   const bundleLine=document.getElementById('bundleSaveLine');
   if(!keys.length){
     el.innerHTML='<div class="empty-cart"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><br>點選左方商品<br>加入訂單</div>';
     document.getElementById('checkoutBtn').disabled=true;
     document.getElementById('totalVal').textContent=cur()+'0';
+    document.getElementById('cartStrip').classList.remove('show');
     if(bundleLine)bundleLine.style.display='none';
     return;
   }
@@ -1620,7 +1606,6 @@ function rCart(){
   const strip=document.getElementById('cartStrip'),cnt=keys.reduce((a,k)=>a+S.cart[k],0);
   strip.classList.toggle('show',cnt>0);
   strip.innerHTML=`<span>已選 ${cnt} 件 · ${cur()}${total}</span><span>查看點單 ›</span>`;
-  syncCardQty();
   document.getElementById('checkoutBtn').disabled=false;
   if(bundleLine){
     if(totalSaved>0){bundleLine.style.display='flex';document.getElementById('bundleSaveVal').textContent='-'+cur()+totalSaved;}
@@ -1804,95 +1789,94 @@ function renderHistDateFull(el,date,data){
   el.innerHTML=html;
 }
 
-// ── HIST LOG EDIT ──
-const _histEditItems={};
-function openHistLogEdit(date,idx){
-  const data=HIST_DATA[date];if(!data||!data.log)return;
-  const l=data.log[idx];const rowEl=document.getElementById('histlogrow-'+date+'-'+idx);
+// ── 紀錄表單（今日／歷史、編輯／新增共用同一套）──
+// f = 表單代號，也是各欄位 id 的後綴：'t-3' 今日第 3 筆、'2026/12/08-3' 歷史、'new-t' 今日新增、'new-2026/12/08' 歷史新增
+const _efItems={};      // 表單代號 → 已加入的商品 [{name,qty}]
+const efEl=(k,f)=>document.getElementById(`ef-${k}-${f}`);
+const efClose=f=>{const w=efEl('wrap',f);if(w)w.remove();delete _efItems[f];};
+function efRefresh(f){efEl('tags',f).innerHTML=tagPillsHTML(_efItems[f],ti=>`efRemove('${f}',${ti})`);}
+function efSel(f){const sel=efEl('isel',f),ni=efEl('iname',f);ni.style.display=sel.value==='__custom__'?'':'none';if(sel.value==='__custom__')ni.focus();}
+function efAdd(f){
+  const sel=efEl('isel',f),ni=efEl('iname',f),qty=parseInt(efEl('iqty',f).value)||1;
+  const name=sel.value==='__custom__'?ni.value.trim():sel.value;
+  if(!name){showToast(sel.value==='__custom__'?'請輸入商品名稱':'請選擇商品');return;}
+  const ex=_efItems[f].find(i=>i.name===name);
+  if(ex)ex.qty+=qty;else _efItems[f].push({name,qty});
+  sel.value='';ni.value='';ni.style.display='none';efEl('iqty',f).value=1;
+  efRefresh(f);
+}
+function efRemove(f,ti){_efItems[f].splice(ti,1);efRefresh(f);}
+// 讀表單：回傳 {items,amt,pay,extra}；沒加商品或金額不足會提示並回傳 null
+function efRead(f,minAmt){
+  const items=_efItems[f]||[];
+  if(!items.length){showToast('請至少加入一項商品');return null;}
+  const amt=parseInt(efEl('amt',f).value)||0;
+  if(amt<minAmt){showToast('請輸入實收金額');return null;}
+  const ex=efEl('extra',f);
+  return {items:itemsToString(items),amt,pay:efEl('pay',f).value,extra:ex?ex.value:''};
+}
+// 開表單。host：掛在哪裡；opts = {entry, extra:{label,type,value}, actions:[[class,文字,onclick]], title, asNew}
+function efOpen(host,f,items,opts){
+  const isNew=!!opts.asNew,old=document.getElementById('ef-wrap-'+f);
   document.querySelectorAll('.log-edit-row').forEach(e=>e.remove());
-  const key=date+'-'+idx;_histEditItems[key]=parseItemsString(l.items);
-  const editDiv=document.createElement('div');editDiv.className='log-edit-row';editDiv.id='hist-edit-wrap-'+key;
-  editDiv.innerHTML=buildHistLogEditHTML(date,idx,l);rowEl.appendChild(editDiv);
+  Object.keys(_efItems).forEach(k=>delete _efItems[k]);
+  if(isNew&&old)return;                     // 再按一次「＋」就收起
+  _efItems[f]=items;
+  const e=opts.entry||{},lab='font-size:11px;color:var(--text2);margin-bottom:2px',x=opts.extra;
+  const div=document.createElement('div');div.className='log-edit-row';div.id='ef-wrap-'+f;
+  div.innerHTML=`${opts.title?`<div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px">${opts.title}</div>`:''}
+    <div class="item-picker-wrap"><div class="ip-label">商品項目</div><div id="ef-tags-${f}"></div>
+      <div class="item-add-row"><select id="ef-isel-${f}" onchange="efSel('${f}')"><option value="">＋ 選擇商品…</option>${itemOptionsHTML()}<option value="__custom__">✏️ 手動輸入…</option></select><input id="ef-iname-${f}" type="text" placeholder="商品名稱" style="display:none;flex:1;min-width:0"><input id="ef-iqty-${f}" type="number" value="1" min="1" class="item-qty-input"><button class="item-add-btn" onclick="efAdd('${f}')">加入</button></div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin-bottom:5px">
+      <div><div style="${lab}">實收金額</div><input id="ef-amt-${f}" type="number" placeholder="0" value="${e.amt??''}" style="width:78px"></div>
+      <div><div style="${lab}">付款方式</div><select id="ef-pay-${f}"><option value="cash" ${(e.pay||'cash')==='cash'?'selected':''}>現金</option><option value="linepay" ${e.pay==='linepay'?'selected':''}>Line Pay</option></select></div>
+      ${x?`<div><div style="${lab}">${x.label}</div><input id="ef-extra-${f}" type="${x.type}" value="${x.value}" style="font-size:13px;padding:5px 7px"></div>`:''}</div>
+    <div class="log-edit-actions">${opts.actions.map(([c,t,fn])=>`<button class="${c}" onclick="${fn}">${t}</button>`).join('')}</div>`;
+  if(isNew){div.style.marginBottom='12px';host.insertBefore(div,host.children[2]||null);}else host.appendChild(div);
+  efRefresh(f);
 }
-function buildHistLogEditHTML(date,idx,l){
-  const key=date+'-'+idx;
-  const tags=tagPillsHTML(_histEditItems[key]||[],ti=>`removeHistEditItem('${key}',${ti})`);
-  return`<div class="item-picker-wrap"><div class="ip-label">商品項目</div><div id="hist-edit-tags-${key}">${tags}</div><div class="item-add-row"><select id="hist-edit-isel-${key}" onchange="onHistEditSelChange('${key}')"><option value="">＋ 選擇商品…</option>${itemOptionsHTML()}<option value="__custom__">✏️ 手動輸入…</option></select><input id="hist-edit-iname-${key}" type="text" placeholder="商品名稱" style="display:none;flex:1;min-width:0"><input id="hist-edit-iqty-${key}" type="number" value="1" min="1" class="item-qty-input"><button class="item-add-btn" onclick="addHistEditItem('${key}')">加入</button></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin-bottom:5px"><div><div style="font-size:11px;color:var(--text2);margin-bottom:2px">實收金額</div><input id="hist-edit-amt-${key}" type="number" value="${l.amt}" style="width:78px"></div><div><div style="font-size:11px;color:var(--text2);margin-bottom:2px">付款方式</div><select id="hist-edit-pay-${key}"><option value="cash" ${(l.pay||'cash')==='cash'?'selected':''}>現金</option><option value="linepay" ${l.pay==='linepay'?'selected':''}>Line Pay</option></select></div></div><div class="log-edit-actions"><button class="log-edit-save" onclick="saveHistLogEdit('${date}',${idx})">儲存</button><button class="log-edit-del" onclick="deleteHistLogEntry('${date}',${idx})">刪除</button><button class="log-edit-cancel" onclick="cancelHistLogEdit('${key}')">取消</button></div>`;
+
+// 歷史日的帳：total 與 cash／linepay 一起加減（amt 可為負，不低於 0）
+function dayAdd(day,pay,amt){
+  const k=pay==='cash'?'cash':'linepay';
+  day.total=Math.max(0,(day.total||0)+amt);day[k]=Math.max(0,(day[k]||0)+amt);
 }
-function onHistEditSelChange(key){const sel=document.getElementById('hist-edit-isel-'+key);const ni=document.getElementById('hist-edit-iname-'+key);ni.style.display=sel.value==='__custom__'?'':'none';if(sel.value==='__custom__')ni.focus();}
-function addHistEditItem(key){
-  const sel=document.getElementById('hist-edit-isel-'+key);const ni=document.getElementById('hist-edit-iname-'+key);
-  const qty=parseInt(document.getElementById('hist-edit-iqty-'+key).value)||1;let name='';
-  if(sel.value==='__custom__'){name=ni.value.trim();if(!name){showToast('請輸入商品名稱');return;}}else{name=sel.value;if(!name){showToast('請選擇商品');return;}}
-  if(!_histEditItems[key])_histEditItems[key]=[];const ex=_histEditItems[key].find(i=>i.name===name);
-  if(ex)ex.qty+=qty;else _histEditItems[key].push({name,qty});
-  sel.value='';ni.value='';ni.style.display='none';document.getElementById('hist-edit-iqty-'+key).value=1;
-  document.getElementById('hist-edit-tags-'+key).innerHTML=tagPillsHTML(_histEditItems[key],ti=>`removeHistEditItem('${key}',${ti})`);
+function histPush(date,entry){
+  const d=HIST_DATA[date]||(HIST_DATA[date]={total:0,cash:0,linepay:0,items:[],log:[]});
+  (d.log||(d.log=[])).push(entry);dayAdd(d,entry.pay,entry.amt);
 }
-function removeHistEditItem(key,ti){
-  _histEditItems[key].splice(ti,1);
-  document.getElementById('hist-edit-tags-'+key).innerHTML=tagPillsHTML(_histEditItems[key],ti2=>`removeHistEditItem('${key}',${ti2})`);
+const todayRefresh=()=>{save();pushDateToCloud(TODAY);rStats();renderTodayHist(document.getElementById('histContent'));};
+const histRefresh=(date)=>{pushDateToCloud(date);renderHistDateFull(document.getElementById('histContent'),date,HIST_DATA[date]);};
+
+// ── 歷史日：編輯／刪除／新增 ──
+function openHistLogEdit(date,idx){
+  const l=(HIST_DATA[date]||{}).log?.[idx];if(!l)return;
+  const f=`${date}-${idx}`;
+  efOpen(document.getElementById(`histlogrow-${date}-${idx}`),f,parseItemsString(l.items),{entry:l,actions:[
+    ['log-edit-save','儲存',`saveHistLogEdit('${date}',${idx})`],
+    ['log-edit-del','刪除',`deleteHistLogEntry('${date}',${idx})`],
+    ['log-edit-cancel','取消',`efClose('${f}')`]]});
 }
 function saveHistLogEdit(date,idx){
-  const key=date+'-'+idx;const editedItems=_histEditItems[key]||[];if(!editedItems.length){showToast('請至少加入一項商品');return;}
-  const itemsStr=itemsToString(editedItems);
-  const amt=parseInt(document.getElementById('hist-edit-amt-'+key).value)||0;
-  const pay=document.getElementById('hist-edit-pay-'+key).value;
-  const data=HIST_DATA[date];const old=data.log[idx];
-  data.total=Math.max(0,data.total-old.amt)+amt;
-  if(old.pay==='cash')data.cash=Math.max(0,(data.cash||0)-old.amt);else data.linepay=Math.max(0,(data.linepay||0)-old.amt);
-  if(pay==='cash')data.cash=(data.cash||0)+amt;else data.linepay=(data.linepay||0)+amt;
-  data.log[idx]={...old,items:itemsStr,amt,pay};delete _histEditItems[key];
-  pushDateToCloud(date);
-  renderHistDateFull(document.getElementById('histContent'),date,data);showToast('已更新 ✓');
+  const r=efRead(`${date}-${idx}`,0);if(!r)return;
+  const data=HIST_DATA[date],old=data.log[idx];
+  dayAdd(data,old.pay,-old.amt);dayAdd(data,r.pay,r.amt);
+  data.log[idx]={...old,items:r.items,amt:r.amt,pay:r.pay};
+  efClose(`${date}-${idx}`);histRefresh(date);showToast('已更新 ✓');
 }
 function deleteHistLogEntry(date,idx){
-  const key=date+'-'+idx;const data=HIST_DATA[date];const old=data.log[idx];
-  data.total=Math.max(0,data.total-old.amt);
-  if(old.pay==='cash')data.cash=Math.max(0,(data.cash||0)-old.amt);else data.linepay=Math.max(0,(data.linepay||0)-old.amt);
-  data.log.splice(idx,1);delete _histEditItems[key];
-  pushDateToCloud(date);
-  renderHistDateFull(document.getElementById('histContent'),date,data);rHistDateGrid();showToast('已刪除');
+  const data=HIST_DATA[date],old=data.log[idx];
+  dayAdd(data,old.pay,-old.amt);data.log.splice(idx,1);efClose(`${date}-${idx}`);
+  histRefresh(date);rHistDateGrid();showToast('已刪除');
 }
-function cancelHistLogEdit(key){const el=document.getElementById('hist-edit-wrap-'+key);if(el)el.remove();delete _histEditItems[key];}
-
-// ── HIST NEW ENTRY ──
-let _histNewEntryItems=[];
 function openHistNewEntry(date){
-  document.querySelectorAll('.log-edit-row').forEach(e=>e.remove());
-  const el=document.getElementById('histContent');const existing=document.getElementById('hist-new-entry-form');
-  if(existing){existing.remove();return;}
-  _histNewEntryItems=[];
-  const formDiv=document.createElement('div');formDiv.id='hist-new-entry-form';formDiv.className='log-edit-row';formDiv.style.marginBottom='12px';formDiv.dataset.date=date;
-  formDiv.innerHTML=`<div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px">新增筆記</div><div class="item-picker-wrap"><div class="ip-label">商品項目</div><div id="hist-new-entry-tags"></div><div class="item-add-row"><select id="hist-new-entry-isel" onchange="onHistNewEntrySelChange()"><option value="">＋ 選擇商品…</option>${itemOptionsHTML()}<option value="__custom__">✏️ 手動輸入…</option></select><input id="hist-new-entry-iname" type="text" placeholder="商品名稱" style="display:none;flex:1;min-width:0"><input id="hist-new-entry-iqty" type="number" value="1" min="1" class="item-qty-input"><button class="item-add-btn" onclick="addHistNewEntryItem()">加入</button></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin-bottom:5px"><div><div style="font-size:11px;color:var(--text2);margin-bottom:2px">實收金額</div><input id="hist-new-entry-amt" type="number" placeholder="0" style="width:78px"></div><div><div style="font-size:11px;color:var(--text2);margin-bottom:2px">付款方式</div><select id="hist-new-entry-pay"><option value="cash">現金</option><option value="linepay">Line Pay</option></select></div><div><div style="font-size:11px;color:var(--text2);margin-bottom:2px">時間（選填）</div><input id="hist-new-entry-time" type="time" style="font-size:13px;padding:5px 7px"></div></div><div class="log-edit-actions"><button class="log-edit-save" onclick="saveHistNewEntry('${date}')">新增</button><button class="log-edit-cancel" onclick="document.getElementById('hist-new-entry-form').remove()">取消</button></div>`;
-  el.insertBefore(formDiv,el.children[2]||null);
+  efOpen(document.getElementById('histContent'),'new-'+date,[],{asNew:true,title:'新增紀錄',extra:{label:'時間（選填）',type:'time',value:''},actions:[
+    ['log-edit-save','新增',`saveHistNewEntry('${date}')`],['log-edit-cancel','取消',`efClose('new-${date}')`]]});
 }
-function onHistNewEntrySelChange(){const sel=document.getElementById('hist-new-entry-isel');const ni=document.getElementById('hist-new-entry-iname');ni.style.display=sel.value==='__custom__'?'':'none';if(sel.value==='__custom__')ni.focus();}
-function addHistNewEntryItem(){
-  const sel=document.getElementById('hist-new-entry-isel');const ni=document.getElementById('hist-new-entry-iname');
-  const qty=parseInt(document.getElementById('hist-new-entry-iqty').value)||1;let name='';
-  if(sel.value==='__custom__'){name=ni.value.trim();if(!name){showToast('請輸入商品名稱');return;}}else{name=sel.value;if(!name){showToast('請選擇商品');return;}}
-  const ex=_histNewEntryItems.find(i=>i.name===name);if(ex)ex.qty+=qty;else _histNewEntryItems.push({name,qty});
-  sel.value='';ni.value='';ni.style.display='none';document.getElementById('hist-new-entry-iqty').value=1;
-  refreshHistNewEntryTags();
-}
-function refreshHistNewEntryTags(){
-  const tags=document.getElementById('hist-new-entry-tags');if(!tags)return;
-  tags.innerHTML=tagPillsHTML(_histNewEntryItems,ti=>`removeHistNewEntryItem(${ti})`);
-}
-function removeHistNewEntryItem(ti){_histNewEntryItems.splice(ti,1);refreshHistNewEntryTags();}
 function saveHistNewEntry(date){
-  if(!_histNewEntryItems.length){showToast('請至少加入一項商品');return;}
-  const amt=parseInt(document.getElementById('hist-new-entry-amt').value)||0;if(amt<1){showToast('請輸入實收金額');return;}
-  const pay=document.getElementById('hist-new-entry-pay').value;const timeInput=document.getElementById('hist-new-entry-time').value;
-  const time=timeInput||nowHM();
-  const entry={items:itemsToString(_histNewEntryItems),time,amt,saved:0,pay};
-  if(!HIST_DATA[date]){HIST_DATA[date]={total:amt,cash:pay==='cash'?amt:0,linepay:pay==='linepay'?amt:0,items:[],log:[entry]};}
-  else{const data=HIST_DATA[date];if(!data.log)data.log=[];data.log.push(entry);data.total=(data.total||0)+amt;if(pay==='cash')data.cash=(data.cash||0)+amt;else data.linepay=(data.linepay||0)+amt;}
-  _histNewEntryItems=[];
-  document.getElementById('hist-new-entry-form')&&document.getElementById('hist-new-entry-form').remove();
-  pushDateToCloud(date);
-  renderHistDateFull(document.getElementById('histContent'),date,HIST_DATA[date]);rHistDateGrid();showToast('已新增 ✓');
+  const r=efRead('new-'+date,1);if(!r)return;
+  histPush(date,{items:r.items,time:r.extra||nowHM(),amt:r.amt,saved:0,pay:r.pay});
+  efClose('new-'+date);histRefresh(date);rHistDateGrid();showToast('已新增 ✓');
 }
 
 // ── TODAY HISTORY ──
@@ -1943,38 +1927,7 @@ function renderTodayHist(el){
   el.innerHTML=html;
 }
 
-// ── TODAY NEW ENTRY ──
-let _newEntryItems=[];
-function openNewEntry(){
-  document.querySelectorAll('.log-edit-row').forEach(e=>e.remove());
-  const el=document.getElementById('histContent');const existing=document.getElementById('new-entry-form');if(existing){existing.remove();return;}
-  const formDiv=document.createElement('div');formDiv.id='new-entry-form';formDiv.className='log-edit-row';formDiv.style.marginBottom='12px';
-  formDiv.innerHTML=`<div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px">新增筆記</div><div class="item-picker-wrap"><div class="ip-label">商品項目</div><div id="new-entry-tags"></div><div class="item-add-row"><select id="new-entry-isel" onchange="onNewEntrySelChange()"><option value="">＋ 選擇商品…</option>${itemOptionsHTML()}<option value="__custom__">✏️ 手動輸入…</option></select><input id="new-entry-iname" type="text" placeholder="商品名稱" style="display:none;flex:1;min-width:0"><input id="new-entry-iqty" type="number" value="1" min="1" class="item-qty-input"><button class="item-add-btn" onclick="addNewEntryItem()">加入</button></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin-bottom:5px"><div><div style="font-size:11px;color:var(--text2);margin-bottom:2px">實收金額</div><input id="new-entry-amt" type="number" placeholder="0" style="width:78px"></div><div><div style="font-size:11px;color:var(--text2);margin-bottom:2px">付款方式</div><select id="new-entry-pay"><option value="cash">現金</option><option value="linepay">Line Pay</option></select></div><div><div style="font-size:11px;color:var(--text2);margin-bottom:2px">時間（選填）</div><input id="new-entry-time" type="time" style="font-size:13px;padding:5px 7px"></div></div><div class="log-edit-actions"><button class="log-edit-save" onclick="saveNewEntry()">新增</button><button class="log-edit-cancel" onclick="document.getElementById('new-entry-form').remove()">取消</button></div>`;
-  el.insertBefore(formDiv,el.children[2]||null);
-}
-function onNewEntrySelChange(){const sel=document.getElementById('new-entry-isel');const ni=document.getElementById('new-entry-iname');ni.style.display=sel.value==='__custom__'?'':'none';if(sel.value==='__custom__')ni.focus();}
-function addNewEntryItem(){
-  const sel=document.getElementById('new-entry-isel');const ni=document.getElementById('new-entry-iname');const qty=parseInt(document.getElementById('new-entry-iqty').value)||1;let name='';
-  if(sel.value==='__custom__'){name=ni.value.trim();if(!name){showToast('請輸入商品名稱');return;}}else{name=sel.value;if(!name){showToast('請選擇商品');return;}}
-  const ex=_newEntryItems.find(i=>i.name===name);if(ex)ex.qty+=qty;else _newEntryItems.push({name,qty});
-  sel.value='';ni.value='';ni.style.display='none';document.getElementById('new-entry-iqty').value=1;refreshNewEntryTags();
-}
-function removeNewEntryItem(ti){_newEntryItems.splice(ti,1);refreshNewEntryTags();}
-function refreshNewEntryTags(){
-  const tags=document.getElementById('new-entry-tags');if(!tags)return;
-  tags.innerHTML=tagPillsHTML(_newEntryItems,ti=>`removeNewEntryItem(${ti})`);
-}
-function saveNewEntry(){
-  if(!_newEntryItems.length){showToast('請至少加入一項商品');return;}
-  const amt=parseInt(document.getElementById('new-entry-amt').value)||0;if(amt<1){showToast('請輸入實收金額');return;}
-  const pay=document.getElementById('new-entry-pay').value;const timeInput=document.getElementById('new-entry-time').value;
-  const time=timeInput||nowHM();
-  S.daily.log.push({items:itemsToString(_newEntryItems),time,amt,saved:0,pay});
-  S.daily.revenue+=amt;S.daily.count+=1;_newEntryItems=[];
-  document.getElementById('new-entry-form')&&document.getElementById('new-entry-form').remove();
-  save();pushDateToCloud(TODAY);rStats();renderTodayHist(document.getElementById('histContent'));showToast('已新增 ✓');
-}
-
+// ── 今日：編輯／刪除／新增 ──
 function toggleDayDateEdit(){const row=document.getElementById('dayDateEditRow');if(row)row.style.display=row.style.display==='none'?'block':'none';}
 
 function saveDayDate(){
@@ -1994,51 +1947,37 @@ function saveDayDate(){
 // ── LOG EDIT (today) ──
 const _editItems={};
 function openLogEdit(idx){
-  const l=S.daily.log[idx];const rowEl=document.getElementById('logrow-'+idx);
-  document.querySelectorAll('.log-edit-row').forEach(e=>e.remove());
-  _editItems[idx]=parseItemsString(l.items);
-  const editDiv=document.createElement('div');editDiv.className='log-edit-row';editDiv.id='edit-wrap-'+idx;
-  editDiv.innerHTML=buildLogEditHTML(idx,l);rowEl.appendChild(editDiv);
-}
-function buildLogEditHTML(idx,l){
-  const tags=tagPillsHTML(_editItems[idx]||[],ti=>`removeEditItem(${idx},${ti})`);
-  return`<div class="item-picker-wrap"><div class="ip-label">商品項目</div><div id="edit-tags-${idx}">${tags}</div><div class="item-add-row"><select id="edit-isel-${idx}" onchange="onEditItemSelChange(${idx})"><option value="">＋ 選擇商品…</option>${itemOptionsHTML()}<option value="__custom__">✏️ 手動輸入…</option></select><input id="edit-iname-${idx}" type="text" placeholder="商品名稱" style="display:none;flex:1;min-width:0"><input id="edit-iqty-${idx}" type="number" value="1" min="1" class="item-qty-input"><button class="item-add-btn" onclick="addEditItem(${idx})">加入</button></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin-bottom:5px"><div><div style="font-size:11px;color:var(--text2);margin-bottom:2px">實收金額</div><input id="edit-amt-${idx}" type="number" value="${l.amt}" style="width:78px"></div><div><div style="font-size:11px;color:var(--text2);margin-bottom:2px">付款方式</div><select id="edit-pay-${idx}"><option value="cash" ${(l.pay||'cash')==='cash'?'selected':''}>現金</option><option value="linepay" ${l.pay==='linepay'?'selected':''}>Line Pay</option></select></div><div><div style="font-size:11px;color:var(--text2);margin-bottom:2px">移到日期</div><input id="edit-date-${idx}" type="date" value="${formatDateForInput(TODAY)}" style="font-size:13px;padding:5px 7px"></div></div><div class="log-edit-actions"><button class="log-edit-save" onclick="saveLogEdit(${idx})">儲存</button><button class="log-edit-del" onclick="deleteLogEntry(${idx})">刪除</button><button class="log-edit-cancel" onclick="cancelLogEdit()">取消</button></div>`;
-}
-function onEditItemSelChange(idx){const sel=document.getElementById('edit-isel-'+idx);const ni=document.getElementById('edit-iname-'+idx);ni.style.display=sel.value==='__custom__'?'':'none';if(sel.value==='__custom__')ni.focus();}
-function addEditItem(idx){
-  const sel=document.getElementById('edit-isel-'+idx);const ni=document.getElementById('edit-iname-'+idx);const qty=parseInt(document.getElementById('edit-iqty-'+idx).value)||1;let name='';
-  if(sel.value==='__custom__'){name=ni.value.trim();if(!name){showToast('請輸入商品名稱');return;}}else{name=sel.value;if(!name){showToast('請選擇商品');return;}}
-  if(!_editItems[idx])_editItems[idx]=[];const ex=_editItems[idx].find(i=>i.name===name);if(ex)ex.qty+=qty;else _editItems[idx].push({name,qty});
-  sel.value='';ni.value='';ni.style.display='none';document.getElementById('edit-iqty-'+idx).value=1;
-  document.getElementById('edit-tags-'+idx).innerHTML=tagPillsHTML(_editItems[idx],ti=>`removeEditItem(${idx},${ti})`);
-}
-function removeEditItem(idx,ti){
-  _editItems[idx].splice(ti,1);
-  document.getElementById('edit-tags-'+idx).innerHTML=tagPillsHTML(_editItems[idx],ti2=>`removeEditItem(${idx},${ti2})`);
+  const l=S.daily.log[idx],f='t-'+idx;
+  efOpen(document.getElementById('logrow-'+idx),f,parseItemsString(l.items),{entry:l,extra:{label:'移到日期',type:'date',value:formatDateForInput(TODAY)},actions:[
+    ['log-edit-save','儲存',`saveLogEdit(${idx})`],['log-edit-del','刪除',`deleteLogEntry(${idx})`],['log-edit-cancel','取消',`efClose('${f}')`]]});
 }
 function saveLogEdit(idx){
-  const editedItems=_editItems[idx]||[];if(!editedItems.length){showToast('請至少加入一項商品');return;}
-  const itemsStr=itemsToString(editedItems);
-  const amt=parseInt(document.getElementById('edit-amt-'+idx).value)||0;
-  const pay=document.getElementById('edit-pay-'+idx).value;const dateVal=document.getElementById('edit-date-'+idx).value;
-  const newDate=dateVal?formatInputToTW(dateVal):TODAY;const old=S.daily.log[idx];
-  if(newDate!==TODAY){
+  const f='t-'+idx,r=efRead(f,0);if(!r)return;
+  const newDate=r.extra?formatInputToTW(r.extra):TODAY,old=S.daily.log[idx],entry={...old,items:r.items,amt:r.amt,pay:r.pay};
+  if(newDate!==TODAY){        // 移到別天
     S.daily.revenue=Math.max(0,S.daily.revenue-old.amt);S.daily.count=Math.max(0,S.daily.count-1);S.daily.log.splice(idx,1);
-    const entry={items:itemsStr,time:old.time,amt,pay,saved:old.saved||0};
-    if(!HIST_DATA[newDate]){HIST_DATA[newDate]={total:amt,cash:pay==='cash'?amt:0,linepay:pay==='linepay'?amt:0,items:[],log:[entry]};}
-    else{HIST_DATA[newDate].total=(HIST_DATA[newDate].total||0)+amt;if(pay==='cash')HIST_DATA[newDate].cash=(HIST_DATA[newDate].cash||0)+amt;else HIST_DATA[newDate].linepay=(HIST_DATA[newDate].linepay||0)+amt;if(!HIST_DATA[newDate].log)HIST_DATA[newDate].log=[];HIST_DATA[newDate].log.push(entry);}
-    save();pushDateToCloud(TODAY);pushDateToCloud(newDate);rStats();renderTodayHist(document.getElementById('histContent'));rHistDateGrid();showToast(`已移到 ${newDate} ✓`);
+    histPush(newDate,entry);pushDateToCloud(newDate);rHistDateGrid();
+    showToast(`已移到 ${newDate} ✓`);
   }else{
-    S.daily.revenue=S.daily.revenue-old.amt+amt;S.daily.log[idx]={...old,items:itemsStr,amt,pay};
-    save();pushDateToCloud(TODAY);rStats();renderTodayHist(document.getElementById('histContent'));showToast('已更新 ✓');
+    S.daily.revenue+=r.amt-old.amt;S.daily.log[idx]=entry;showToast('已更新 ✓');
   }
-  delete _editItems[idx];
+  efClose(f);todayRefresh();
 }
 function deleteLogEntry(idx){
-  const old=S.daily.log[idx];S.daily.revenue=Math.max(0,S.daily.revenue-old.amt);S.daily.count=Math.max(0,S.daily.count-1);
-  S.daily.log.splice(idx,1);delete _editItems[idx];save();pushDateToCloud(TODAY);rStats();renderTodayHist(document.getElementById('histContent'));showToast('已刪除');
+  const old=S.daily.log[idx];
+  S.daily.revenue=Math.max(0,S.daily.revenue-old.amt);S.daily.count=Math.max(0,S.daily.count-1);S.daily.log.splice(idx,1);
+  efClose('t-'+idx);todayRefresh();showToast('已刪除');
 }
-function cancelLogEdit(){document.querySelectorAll('.log-edit-row').forEach(e=>{const m=e.id&&e.id.match(/edit-wrap-(\d+)/);if(m)delete _editItems[parseInt(m[1])];e.remove();});}
+function openNewEntry(){
+  efOpen(document.getElementById('histContent'),'new-t',[],{asNew:true,title:'新增紀錄',extra:{label:'時間（選填）',type:'time',value:''},actions:[
+    ['log-edit-save','新增',`saveNewEntry()`],['log-edit-cancel','取消',`efClose('new-t')`]]});
+}
+function saveNewEntry(){
+  const r=efRead('new-t',1);if(!r)return;
+  S.daily.log.push({items:r.items,time:r.extra||nowHM(),amt:r.amt,saved:0,pay:r.pay});
+  S.daily.revenue+=r.amt;S.daily.count+=1;
+  efClose('new-t');todayRefresh();showToast('已新增 ✓');
+}
 
 function rHist(){rHistDateGrid();}
 
@@ -2589,6 +2528,7 @@ function switchApp(name){
   document.getElementById('topBtnPos').classList.toggle('on', name==='pos');
   document.getElementById('topBtnMerch').classList.toggle('on', name==='merch');
   document.getElementById('plShell').dataset.app=name;
+  moveNavInd();
   resetScroll(document.getElementById(name==='pos'?'appEl':'viewMerch'));
   if(name==='merch'){
     if(!_mxInited){_mxInited=true;_mxStale=false;initMx();}
@@ -2688,7 +2628,7 @@ function renderMxTabs(){
   const wrap=document.getElementById('mxTabsRow');
   let html=`<div class="tab ${mxCurrentTab==='all'?'on':''}" onclick="setMxTab('all')">全部</div>`;
   html+=cats.map(c=>`<div class="tab ${mxCurrentTab===c?'on':''}" data-cat="${mxEsc(c)}" onclick="tabClick(event,'${mxEsc(c)}',true)" title="雙擊改名">${mxEsc(c)}</div>`).join('');
-  const x=wrap.scrollLeft;wrap.innerHTML=html;wrap.scrollLeft=x;
+  const x=wrap.scrollLeft;wrap.innerHTML=html;wrap.scrollLeft=x;updateTabFade(wrap);
   document.getElementById('mxCatList').innerHTML=cats.map(c=>`<option value="${mxEsc(c)}">`).join('');
 }
 function setMxTab(t){mxCurrentTab=t;renderMxTabs();renderMxGrid();resetScroll(document.querySelector('#viewMerch .items-scroll'));}
@@ -2775,9 +2715,31 @@ document.querySelectorAll('.modal-overlay').forEach(el=>{
   new MutationObserver(()=>{const now=el.style.display==='flex';if(now&&!was)resetScroll(el);was=now;}).observe(el,{attributes:true,attributeFilter:['style']});
 });
 // 分類列：滑鼠滾輪也可左右捲
-['tabsEl','mxTabsRow'].forEach(id=>document.getElementById(id).addEventListener('wheel',e=>{
-  if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.currentTarget.scrollLeft+=e.deltaY;e.preventDefault();}
-},{passive:false}));
+['tabsEl','mxTabsRow'].forEach(id=>{
+  const el=document.getElementById(id);
+  el.addEventListener('wheel',e=>{
+    if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){el.scrollLeft+=e.deltaY;e.preventDefault();}
+  },{passive:false});
+  el.addEventListener('scroll',()=>updateTabFade(el),{passive:true});
+  new ResizeObserver(()=>updateTabFade(el)).observe(el);
+});
+
+// 頂部「記帳／周邊」切換鈕的滑動底色
+function moveNavInd(){
+  const box=document.getElementById('topNav'),ind=box.querySelector('.ind'),t=box.querySelector('.on');
+  if(!t||!t.offsetWidth)return;
+  ind.style.cssText=`width:${t.offsetWidth}px;height:${t.offsetHeight}px;transform:translate(${t.offsetLeft}px,${t.offsetTop}px)`;
+}
+new ResizeObserver(moveNavInd).observe(document.getElementById('topNav'));
+
+// 日期選擇：電腦版在頂部列，手機版放進「點單」分頁最上方
+const mqMobile=matchMedia('(max-width:768px)');
+function placeDate(){
+  const w=document.getElementById('posDateWrap');
+  if(mqMobile.matches)document.getElementById('panel-order').prepend(w);
+  else document.querySelector('.pl-topheader').insertBefore(w,document.getElementById('mxTopSettingsBtn'));
+}
+mqMobile.addEventListener('change',placeDate);placeDate();
 
 // ── 貼上／拖曳圖片：商品視窗與周邊視窗的照片區都可以 ──
 const imageOf=list=>[...(list||[])].map(x=>x.getAsFile?(x.kind==='file'?x.getAsFile():null):x).find(f=>f&&f.type&&f.type.startsWith('image/'))||null;
@@ -2807,7 +2769,7 @@ async function duplicateItem(){
   const item=S.items.find(i=>i.id===id);if(!item)return;
   const name=document.getElementById('iname').value,price=document.getElementById('iprice').value,
         cat=document.getElementById('icat').value,gift=_modalGift,bundles=JSON.parse(JSON.stringify(_modalBundles));
-  const hadPhoto=!!_previewDataUrl,oldFile=_photoFile,oldPrev=_previewDataUrl,path=_currentEditImagePath;
+  const hadPhoto=!!_previewDataUrl,oldFile=_photoFile,path=_currentEditImagePath;
   openAddItem();
   document.getElementById('itemModalTitle').textContent='新增商品（複製）';
   document.getElementById('iname').value=name+' 複製';
@@ -2822,7 +2784,7 @@ async function duplicateItem(){
 }
 async function duplicateMxItem(){
   const it=MX_ITEMS.find(i=>i.id===mxEditingId);if(!it)return;
-  const keepFile=mxPhotoFile,keepPath=mxPhotoRemoved?null:mxPhotoPath,keepPrev=mxPhotoPreview;
+  const keepFile=mxPhotoFile,keepPath=mxPhotoRemoved?null:mxPhotoPath;
   const vars=mxVariants.map(v=>({...v,id:mxUid()}));
   mxEditingId=null;mxPhotoPath=null;mxPhotoFile=null;mxPhotoPreview=null;mxPhotoRemoved=false;
   document.getElementById('mxModalTitle').textContent='新增紀錄（複製）';
