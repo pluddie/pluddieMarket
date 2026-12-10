@@ -570,9 +570,13 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
   .stats-bar{position:relative;border-top:1px solid var(--border)}
 }
 
-.login-screen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center}
-.login-box{background:var(--surface);padding:32px;border-radius:var(--rl);width:300px;max-width:88vw;box-shadow:0 4px 20px rgba(0,0,0,.08);border:1px solid var(--border)}
-.login-box h2{font-size:19px;margin-bottom:18px;text-align:center}
+/* 未登入：只留設定頁（內含登入欄位），其餘分頁與周邊先隱藏 */
+.pl-shell.signed-out :is(#sideBtnMerch,#topNav,#posBnav,#ptab-order,#ptab-hist){display:none!important}
+.acct-box{padding:0 16px 20px}
+.acct-box h3{font-size:14px;margin:0 0 10px}
+.acct-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;font-weight:700}
+.acct-row .dot{width:10px;height:10px;border-radius:50%;background:#6dbf8e;flex:none}
+.acct-row .clear-btn{margin-left:auto;width:auto}
 .login-err{color:var(--danger);font-size:13px;margin-bottom:8px;display:none}
 .login-btn{width:100%;margin-top:6px;padding:12px;background:var(--text);color:var(--surface);border:none;border-radius:var(--r);font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font)}
 .login-btn:disabled{opacity:.5;cursor:not-allowed}
@@ -707,17 +711,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<div class="login-screen" id="loginScreen">
-  <div class="login-box">
-    <h2>小女孩和花花獅工作室</h2>
-    <div class="mf"><label>帳號 (email)</label><input id="loginEmail" type="email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doLogin()"></div>
-    <div class="mf"><label>密碼</label><input id="loginPassword" type="password" placeholder="密碼" onkeydown="if(event.key==='Enter')doLogin()"></div>
-    <div class="login-err" id="loginErr"></div>
-    <button class="login-btn" id="loginBtn" onclick="doLogin()">登入</button>
-  </div>
-</div>
-
-<div class="pl-shell" id="plShell" data-app="pos" style="display:none">
+<div class="pl-shell signed-out" id="plShell" data-app="pos">
   <nav class="pl-sidebar">
     <img class="pl-logo" src="data:image/jpeg;base64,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" alt="">
     <button class="pl-side-btn on" id="sideBtnPos" onclick="switchApp('pos')">
@@ -909,8 +903,18 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
           <button class="save-settings-btn" style="flex:1;margin-top:0" onclick="saveSettings()">儲存</button>
           <button class="save-settings-btn" style="flex:1;margin-top:0;background:var(--s2);color:var(--text)" onclick="exportHTML()" title="匯出含今日資料的 HTML 備份，可上傳 GitHub">匯出 HTML</button>
         </div>
-        <div style="padding:0 16px 16px">
-          <button class="clear-btn" style="color:var(--danger);border-color:var(--danger-bg)" onclick="logout()">登出</button>
+        <div class="acct-box">
+          <h3>帳號</h3>
+          <div id="acctIn" class="acct-row" style="display:none">
+            <span class="dot"></span><span id="acctEmail"></span>
+            <button class="clear-btn" style="color:var(--danger);border-color:var(--danger-bg)" onclick="logout()">登出</button>
+          </div>
+          <div id="acctOut">
+            <div class="mf"><label>帳號 (email)</label><input id="loginEmail" type="email" autocomplete="username" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doLogin()"></div>
+            <div class="mf"><label>密碼</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="密碼" onkeydown="if(event.key==='Enter')doLogin()"></div>
+            <div class="login-err" id="loginErr"></div>
+            <button class="login-btn" id="loginBtn" onclick="doLogin()">登入</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2459,9 +2463,14 @@ function exportHTML(){
 function showToast(msg){const t=document.getElementById('toastEl');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
 
 // ── AUTH / INIT ──
-async function initAfterLogin(){
-  document.getElementById('loginScreen').style.display='none';
-  document.getElementById('plShell').style.display='';
+function showAccount(email){
+  document.getElementById('plShell').classList.toggle('signed-out',!email);
+  document.getElementById('acctIn').style.display=email?'flex':'none';
+  document.getElementById('acctOut').style.display=email?'none':'';
+  document.getElementById('acctEmail').textContent=email?'已登入 · '+email:'';
+}
+async function initAfterLogin(email){
+  showAccount(email);
   load();
   loadBanner();
   applyTheme(S.theme || DEFAULT_STATE.theme);
@@ -2477,8 +2486,10 @@ async function initAfterLogin(){
 }
 async function checkSession(){
   const {data:{session}} = await sb.auth.getSession();
-  if(session){await initAfterLogin();}
-  else{document.getElementById('loginScreen').style.display='flex';document.getElementById('plShell').style.display='none';}
+  if(session){await initAfterLogin(session.user.email);return;}
+  // 未登入：停在記帳的「設定」分頁，登入欄位就在那裡
+  showAccount(null);load();loadBanner();applyTheme(S.theme||DEFAULT_STATE.theme);
+  switchPanel('settings');
 }
 async function doLogin(){
   const email=document.getElementById('loginEmail').value.trim();
@@ -2487,10 +2498,11 @@ async function doLogin(){
   errEl.style.display='none';
   if(!email||!password){errEl.textContent='請輸入帳號與密碼';errEl.style.display='block';return;}
   btn.disabled=true;btn.textContent='登入中…';
-  const {error}=await sb.auth.signInWithPassword({email,password});
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
   btn.disabled=false;btn.textContent='登入';
   if(error){errEl.textContent='帳號或密碼錯誤';errEl.style.display='block';return;}
-  await initAfterLogin();
+  document.getElementById('loginPassword').value='';
+  await initAfterLogin(data.user.email);
 }
 function logout(){sb.auth.signOut().then(()=>location.reload());}
 
