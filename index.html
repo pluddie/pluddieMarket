@@ -168,8 +168,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 .item-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.07)}
 .item-card:active{transform:scale(.97)}
 .item-card.edit-mode{border-style:dashed;border-color:var(--accent)}
-.card-del-btn{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;border:none;background:var(--danger);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;padding:0}
-.card-del-btn:hover{opacity:.85}
 .ic-name{font-size:13px;font-weight:500;color:var(--text);display:block;margin-bottom:4px;line-height:1.3}
 .ic-price{font-size:15px;font-weight:700;color:var(--accent)}
 .add-card{
@@ -766,7 +764,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
     <!-- Category Tabs -->
     <div class="tabs-row">
       <div class="tabs-wrap" id="tabsEl"></div>
-      <button class="edit-toggle-btn" id="editToggleBtn" onclick="toggleEditMode()" title="編輯商品"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+      <button class="edit-toggle-btn on" id="editToggleBtn" onclick="toggleEditMode()" title="編輯商品"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
     </div>
 
     <!-- Products Grid -->
@@ -1045,6 +1043,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
       <h3 id="itemModalTitle">編輯商品</h3>
       <div class="modal-header-actions">
         <button class="modal-icon-btn" id="itemDupBtn" onclick="duplicateItem()" title="複製這個商品" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        <button class="modal-icon-btn danger" id="itemDelBtn" onclick="delItem()" title="刪除這個商品" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         <button class="modal-icon-btn primary" onclick="saveItem()" title="儲存"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
       </div>
     </div>
@@ -1168,7 +1167,7 @@ const DEFAULT_STATE = {
 
 let S = JSON.parse(JSON.stringify(DEFAULT_STATE));
 let activeTab = '全部';
-let editMode = false;
+let editMode = true;     // 預設進來就是編輯模式（點商品＝編輯）；關掉後點商品＝加入點單
 let activePanel = 'order';
 let selectedHistDate = null;
 let activePayMethod = 'cash';
@@ -1363,16 +1362,17 @@ async function loadCloudDailyRecords(){
   });
 }
 // 把某一天的完整紀錄（今日或歷史）上傳／更新到雲端
+// 一天交易紀錄的現金／Line Pay 小計
+const payTotals=log=>({cash:log.filter(l=>l.pay==='cash').reduce((a,l)=>a+l.amt,0),linepay:log.filter(l=>l.pay==='linepay').reduce((a,l)=>a+l.amt,0)});
 function pushDateToCloud(date){
   let payload;
   if(date===TODAY){
-    const cashTotal=S.daily.log.filter(l=>l.pay==='cash').reduce((a,l)=>a+l.amt,0);
-    const lpTotal=S.daily.log.filter(l=>l.pay==='linepay').reduce((a,l)=>a+l.amt,0);
+    const {cash:cashTotal,linepay:lpTotal}=payTotals(S.daily.log);
     payload={total:S.daily.revenue,cash:cashTotal,linepay:lpTotal,items:[],log:S.daily.log};
   }else{
     payload=HIST_DATA[date]||{total:0,cash:0,linepay:0,items:[],log:[]};
   }
-  sb.from('daily_records').upsert({date,data:payload,updated_at:new Date().toISOString()})
+  return sb.from('daily_records').upsert({date,data:payload,updated_at:new Date().toISOString()})
     .then(({error})=>{if(error)console.error(error);})
     .catch(e=>console.error(e));
 }
@@ -1511,9 +1511,7 @@ function rGrid(){
     const hint = item.isGift ? '' : bundleHint(item);
     const visual = `<div class="mx-card-photo">${item.image_url?`<img src="${item.image_url}" loading="lazy" decoding="async">`:PH_SVG}</div>`;
     const action = editMode ? `openEditItem('${item.id}')` : `addCart('${item.id}')`;
-    const delBtn = editMode ? `<button class="card-del-btn" onclick="deleteItemFromCard('${item.id}',event)" title="刪除"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>` : '';
     return `<div class="item-card mx-card ${editMode?'edit-mode':''}" draggable="true" data-id="${item.id}" ondragstart="onCardDragStart(event,'${item.id}')" ondragover="onCardDragOver(event)" ondrop="onCardDrop(event,'${item.id}')" onclick="${action}">
-      ${delBtn}
       <span class="ic-qty"></span>
       ${visual}
       <div class="mx-card-body">
@@ -1753,6 +1751,21 @@ function selectHistDate(date){
   if(isToday)renderTodayHist(el);else renderHistDateFull(el,date,data);
 }
 
+// 歷史／今日共用：現金與 Line Pay 小計，以及交易明細列（最新在上）
+const payBadgesHTML=(cash,lp)=>`<div class="hist-pay-row">${cash>0?`<span class="pay-badge cash">現金 ${cur()}${cash}</span>`:''}${lp>0?`<span class="pay-badge lp">Line Pay ${cur()}${lp}</span>`:''}</div>`;
+const logRowsHTML=(log,rowId,editFn)=>[...log].reverse().map((l,i,arr)=>{
+  const idx=arr.length-1-i;
+  return`<div class="log-item" id="${rowId(idx)}">
+    <div class="log-sub-row">
+      <span class="log-no">#${idx+1}</span>
+      <span class="pay-badge ${l.pay==='linepay'?'lp':'cash'}">${l.pay==='linepay'?'Line Pay':'現金'}</span>
+      <button class="log-edit-btn" onclick="${editFn(idx)}">編輯</button>
+    </div>
+    <div class="log-main-row">
+      <span class="log-item-names">${formatItemsForDisplay(l.items)}${l.saved>0?' · 省'+cur()+l.saved:''}${l.gift?' · 贈 '+l.gift:''}</span>
+      <span class="log-amt">${cur()}${l.amt}</span>
+    </div>
+  </div>`;}).join('');
 function renderHistDateFull(el,date,data){
   const cashTotal=data.cash||0;const lpTotal=data.linepay||0;
   let html=`<div class="hist-day-header">
@@ -1763,24 +1776,9 @@ function renderHistDateFull(el,date,data){
       <button class="log-icon-btn danger" onclick="deleteWholeDay('${date}')" title="刪除整天">×</button>
     </div>
   </div>`;
-  html+=`<div class="hist-pay-row">`;
-  if(cashTotal>0)html+=`<span class="pay-badge cash">現金 ${cur()}${cashTotal}</span>`;
-  if(lpTotal>0)html+=`<span class="pay-badge lp">Line Pay ${cur()}${lpTotal}</span>`;
-  html+=`</div>`;
+  html+=payBadgesHTML(cashTotal,lpTotal);
   if(data.log&&data.log.length){
-    html+=[...data.log].reverse().map((l,i,arr)=>{
-      const idx=arr.length-1-i;
-      return`<div class="log-item" id="histlogrow-${date}-${idx}">
-        <div class="log-sub-row">
-          <span class="log-no">#${idx+1}</span>
-          <span class="pay-badge ${l.pay==='linepay'?'lp':'cash'}">${l.pay==='linepay'?'Line Pay':'現金'}</span>
-          <button class="log-edit-btn" onclick="openHistLogEdit('${date}',${idx})">編輯</button>
-        </div>
-        <div class="log-main-row">
-          <span class="log-item-names">${formatItemsForDisplay(l.items)}${l.saved>0?' · 省'+cur()+l.saved:''}${l.gift?' · 贈 '+l.gift:''}</span>
-          <span class="log-amt">${cur()}${l.amt}</span>
-        </div>
-      </div>`;}).join('');
+    html+=logRowsHTML(data.log,idx=>`histlogrow-${date}-${idx}`,idx=>`openHistLogEdit('${date}',${idx})`);
   }else if(data.items&&data.items.length){
     html+=data.items.map(it=>`<div class="hist-item-row"><span class="hist-item-name">${it.name}</span><span class="hist-item-qty">×${it.qty}</span><span class="hist-item-sub">${cur()}${it.sub}</span></div>`).join('');
   }else{
@@ -1881,8 +1879,7 @@ function saveHistNewEntry(date){
 
 // ── TODAY HISTORY ──
 function renderTodayHist(el){
-  const cashTotal=S.daily.log.filter(l=>l.pay==='cash').reduce((a,l)=>a+l.amt,0);
-  const lpTotal=S.daily.log.filter(l=>l.pay==='linepay').reduce((a,l)=>a+l.amt,0);
+  const {cash:cashTotal,linepay:lpTotal}=payTotals(S.daily.log);
   let html=`<div class="hist-day-header">
     <span class="hist-day-date">${TODAY} 今日</span>
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -1907,23 +1904,7 @@ function renderTodayHist(el){
     el.innerHTML=html;
     return;
   }
-  html+=`<div class="hist-pay-row">`;
-  if(cashTotal>0)html+=`<span class="pay-badge cash">現金 ${cur()}${cashTotal}</span>`;
-  if(lpTotal>0)html+=`<span class="pay-badge lp">Line Pay ${cur()}${lpTotal}</span>`;
-  html+=`</div>`;
-  html+=[...S.daily.log].reverse().map((l,i,arr)=>{
-    const idx=arr.length-1-i;const no=arr.length-i;
-    return`<div class="log-item" id="logrow-${idx}">
-      <div class="log-sub-row">
-        <span class="log-no">#${no}</span>
-        <span class="pay-badge ${l.pay==='linepay'?'lp':'cash'}">${l.pay==='linepay'?'Line Pay':'現金'}</span>
-        <button class="log-edit-btn" onclick="openLogEdit(${idx})">編輯</button>
-      </div>
-      <div class="log-main-row">
-        <span class="log-item-names">${formatItemsForDisplay(l.items)}${l.saved>0?' · 省'+cur()+l.saved:''}${l.gift?' · 贈 '+l.gift:''}</span>
-        <span class="log-amt">${cur()}${l.amt}</span>
-      </div>
-    </div>`;}).join('');
+  html+=payBadgesHTML(cashTotal,lpTotal)+logRowsHTML(S.daily.log,idx=>`logrow-${idx}`,idx=>`openLogEdit(${idx})`);
   el.innerHTML=html;
 }
 
@@ -1935,8 +1916,7 @@ function saveDayDate(){
   const newDate=formatInputToTW(val);if(newDate===TODAY){showToast('日期相同，無需移動');return;}
   const itemMap={};S.daily.log.forEach(l=>parseItemsString(l.items).forEach(({name,qty})=>{itemMap[name]=(itemMap[name]||0)+qty;}));
   const items=Object.entries(itemMap).map(([name,qty])=>({name,qty,sub:0,price:0}));
-  const cashTotal=S.daily.log.filter(l=>l.pay==='cash').reduce((a,l)=>a+l.amt,0);
-  const lpTotal=S.daily.log.filter(l=>l.pay==='linepay').reduce((a,l)=>a+l.amt,0);
+  const {cash:cashTotal,linepay:lpTotal}=payTotals(S.daily.log);
   const existing=HIST_DATA[newDate];
   if(existing){HIST_DATA[newDate]={total:(existing.total||0)+S.daily.revenue,cash:(existing.cash||0)+cashTotal,linepay:(existing.linepay||0)+lpTotal,items:[...(existing.items||[]),...items],log:[...(existing.log||[]),...S.daily.log]};}
   else{HIST_DATA[newDate]={total:S.daily.revenue,cash:cashTotal,linepay:lpTotal,items,log:S.daily.log.slice()};}
@@ -1945,7 +1925,6 @@ function saveDayDate(){
 }
 
 // ── LOG EDIT (today) ──
-const _editItems={};
 function openLogEdit(idx){
   const l=S.daily.log[idx],f='t-'+idx;
   efOpen(document.getElementById('logrow-'+idx),f,parseItemsString(l.items),{entry:l,extra:{label:'移到日期',type:'date',value:formatDateForInput(TODAY)},actions:[
@@ -2155,7 +2134,7 @@ let _currentEditImagePath=null;
 let _previewDataUrl=null;
 let _photoFile=null;     // 新選的照片（已壓縮），儲存時才上傳
 function openAddItem(){
-  document.getElementById('itemModalTitle').textContent='新增商品';document.getElementById('eid').value='';document.getElementById('itemDupBtn').style.display='none';
+  document.getElementById('itemModalTitle').textContent='新增商品';document.getElementById('eid').value='';document.getElementById('itemDupBtn').style.display=document.getElementById('itemDelBtn').style.display='none';
   document.getElementById('iname').value='';document.getElementById('iprice').value='';setGiftToggle(false);
   fillCatSelect('icat',activeTab==='全部'?'':activeTab);
   _currentEditImagePath=null;_previewDataUrl=null;_photoFile=null;
@@ -2166,7 +2145,7 @@ function openAddItem(){
 }
 function openEditItem(id){
   const item=S.items.find(i=>i.id===id);if(!item)return;
-  document.getElementById('itemModalTitle').textContent='編輯商品';document.getElementById('eid').value=id;document.getElementById('itemDupBtn').style.display='flex';
+  document.getElementById('itemModalTitle').textContent='編輯商品';document.getElementById('eid').value=id;document.getElementById('itemDupBtn').style.display=document.getElementById('itemDelBtn').style.display='flex';
   document.getElementById('iname').value=item.name;document.getElementById('iprice').value=item.price;setGiftToggle(!!item.isGift);
   fillCatSelect('icat',item.cat);
   _photoFile=null;
@@ -2352,76 +2331,68 @@ function readCat(id){
   return (sel.value==='__new__'?document.getElementById(id+'New').value:sel.value).trim();
 }
 function closeItemModal(){document.getElementById('itemModal').style.display='none';}
-async function saveItem(){
-  const name=document.getElementById('iname').value.trim();const price=_modalGift?0:parseInt(document.getElementById('iprice').value)||0;
+function saveItem(){
+  const name=document.getElementById('iname').value.trim(),price=_modalGift?0:parseInt(document.getElementById('iprice').value)||0;
   const cat=readCat('icat')||'其他';
   if(!name||(!_modalGift&&price<1)){showToast('請填寫名稱與有效價格');return;}
   const bundles=_modalBundles.filter(b=>b.qty>=2&&b.price>0);
-  const eid=document.getElementById('eid').value;
-  const saveBtn=document.querySelector('.modal-icon-btn.primary');
-  if(saveBtn){saveBtn.disabled=true;saveBtn.style.opacity=.5;}
-  const fail=msg=>{showToast(msg);if(saveBtn){saveBtn.disabled=false;saveBtn.style.opacity='';}};
+  const eid=document.getElementById('eid').value,prev=eid?S.items.find(i=>i.id===eid):null;
 
-  // 庫存檢查：有連結周邊才要求「現場＋雲端＋已售出 = 周邊數量」（多款式則每一款各自檢查）；用最新的周邊資料再確認一次
-  let linked=null;
-  if(eid){
-    try{linked=await fetchLinkedInfo(eid);}
-    catch(e){console.error(e);return fail('讀取周邊數量失敗，請稍後再試');}
-  }
+  // 庫存檢查：有連結周邊才要求「現場＋雲端＋已售出 = 周邊數量」（多款式則每一款各自檢查）
   let stock;   // {onsite, cloud, sold, variants|null}（多款式時 onsite/cloud/sold 是各款加總）
   if(_modalLinked&&_modalLinked.variants){
-    if(!linked||!linked.variants||!sameVariantSet(linked.variants,_varRows)) return fail('周邊的款式有變動，請關閉視窗後重新開啟再編輯');
     const rows=_varRows.map((v,i)=>({id:v.id,name:v.name,qty:v.qty,...readVarStock(i)}));
     const err=validateVariantStock(rows);
-    if(err) return fail(err);
+    if(err){showToast(err);return;}
     const sum=k=>rows.reduce((a,r)=>a+r[k],0);
     stock={onsite:sum('onsite'),cloud:sum('cloud'),sold:sum('sold'),
            variants:rows.map(({id,name,onsite,cloud,sold})=>({id,name,onsite,cloud,sold}))};
   }else{
-    if(linked&&linked.variants) return fail('周邊已開啟多款式，請關閉視窗後重新開啟再編輯');
-    const s=readStock();
-    const err=validateStock(s.onsite,s.cloud,s.sold,linked?linked.qty:null);
-    if(err) return fail(err);
+    const s=readStock(),err=validateStock(s.onsite,s.cloud,s.sold,_modalLinked?_modalLinked.qty:null);
+    if(err){showToast(err);return;}
     stock={...s,variants:null};
   }
 
-  const prev=eid?S.items.find(i=>i.id===eid):null;
-  let imagePath=_currentEditImagePath;
-  const file=_photoFile;
-  if(file){
-    const path=`${Date.now()}_${Math.random().toString(36).slice(2,8)}.${extOf(file)}`;
-    const {error:upErr}=await sb.storage.from(PRODUCT_BUCKET).upload(path,file);
-    if(upErr){console.error(upErr);return fail('圖片上傳失敗');}
-    imagePath=path;
-  }
+  // 先更新畫面、關掉視窗，雲端在背景存（不用等上傳／同步）
+  const id=eid||crypto.randomUUID(),file=_photoFile;
+  const imagePath=file?`${Date.now()}_${Math.random().toString(36).slice(2,8)}.${extOf(file)}`:_currentEditImagePath;
+  const local={id,name,price,cat,isGift:_modalGift,bundles:bundles.length?bundles:undefined,
+    sort_order:prev?prev.sort_order:S.items.length,image_path:imagePath||null,
+    image_url:file?_previewDataUrl:(imagePath&&prev?prev.image_url:null),
+    stockOnsite:stock.onsite,stockCloud:stock.cloud,stockSold:stock.sold,variants:stock.variants};
+  if(prev)Object.assign(prev,local);else S.items.push(local);
+  closeItemModal();showToast('已儲存');rAll();
 
   const payload={name,price,is_gift:_modalGift,category:cat,image_url:imagePath||null,bundles:bundles.length?bundles:null,
                  stock_onsite:stock.onsite,stock_cloud:stock.cloud,stock_sold:stock.sold};
   if(stock.variants) payload.variants=stock.variants;
   else if(prev&&prev.variants) payload.variants=null;      // 周邊關掉多款式後，清掉舊的款式庫存
-  const colHint=error=>/stock_|variants|is_gift/.test(error.message||'')?'請先在 Supabase 執行 setup_stock.sql、setup_variants.sql 與 setup_gifts.sql':null;
-
-  let productId=eid;
-  if(eid){
-    const {error}=await sb.from('products').update(payload).eq('id',eid);
-    if(error){console.error(error);return fail(colHint(error)||'更新失敗');}
-  }else{
-    payload.sort_order=S.items.length;
-    const {data,error}=await sb.from('products').insert(payload).select('id').single();
-    if(error){console.error(error);return fail(colHint(error)||'新增失敗');}
-    productId=data.id;
-  }
-  if(saveBtn){saveBtn.disabled=false;saveBtn.style.opacity='';}
-  closeItemModal();showToast('已儲存 ✓');
-  if(prev&&prev.image_path&&prev.image_path!==imagePath) dropPhoto(PRODUCT_BUCKET,prev.image_path);   // 換圖／刪圖後清掉舊檔
-  // 圖片同步：新選了照片／刪掉照片／周邊還沒有照片時才會動到周邊
   const photo={newFile:file||null,removed:!!(prev&&prev.image_path)&&!imagePath&&!file,path:imagePath||null};
+  persistItem({id,isNew:!eid,payload,file,imagePath,oldImage:prev&&prev.image_path,
+               merch:{id,name,price,category:cat,stockTotal:stock.onsite+stock.cloud+stock.sold,photo}});
+}
+// 背景把商品寫進雲端：上傳照片 → 寫入 → 同步周邊；失敗就提示並還原成雲端的資料
+async function persistItem({id,isNew,payload,file,imagePath,oldImage,merch}){
   try{
-    const r=await syncProductToMerch({id:productId,name,price,category:cat,stockTotal:stock.onsite+stock.cloud+stock.sold,photo},!eid);
-    if(r&&r.photoFailed) showToast('已儲存，但圖片同步到周邊失敗');
+    if(file){
+      const {error}=await sb.storage.from(PRODUCT_BUCKET).upload(imagePath,file);
+      if(error){error.userMsg='圖片上傳失敗';throw error;}
+    }
+    const q=isNew?sb.from('products').insert({...payload,id,sort_order:S.items.length-1}):sb.from('products').update(payload).eq('id',id);
+    const {error}=await q;
+    if(error){
+      error.userMsg=/stock_|variants|is_gift/.test(error.message||'')?'請先在 Supabase 執行 setup_stock.sql、setup_variants.sql 與 setup_gifts.sql':'儲存失敗，已還原';
+      throw error;
+    }
   }catch(e){
-    console.error(e);showToast('已儲存，但同步到周邊失敗');
+    console.error(e);showToast(e.userMsg||'儲存失敗，已還原');
+    await loadItemsFromCloud();rAll();return;
   }
+  if(oldImage&&oldImage!==imagePath) dropPhoto(PRODUCT_BUCKET,oldImage);   // 換圖／刪圖後清掉舊檔
+  try{
+    const r=await syncProductToMerch(merch,isNew);       // 圖片同步：新選了照片／刪掉照片／周邊還沒有照片時才會動到周邊
+    if(r&&r.photoFailed) showToast('已儲存，但圖片同步到周邊失敗');
+  }catch(e){console.error(e);showToast('已儲存，但同步到周邊失敗');}
   await loadItemsFromCloud();rAll();
 }
 async function delItem(id){
@@ -2444,18 +2415,13 @@ async function delItem(id){
   await loadItemsFromCloud();rAll();
   if(mx.length)await mxLoadFromCloud();
 }
-function deleteItemFromCard(id,ev){
-  ev.stopPropagation();
-  delItem(id);
-}
 
 // ── EXPORT ──
 function exportHTML(){
   // Merge today into HIST_DATA if there are records
   const allHist = Object.assign({}, HIST_DATA);
   if(S.daily.log.length && S.daily.revenue > 0){
-    const cashTotal = S.daily.log.filter(l=>l.pay==='cash').reduce((a,l)=>a+l.amt,0);
-    const lpTotal   = S.daily.log.filter(l=>l.pay==='linepay').reduce((a,l)=>a+l.amt,0);
+    const {cash:cashTotal,linepay:lpTotal}=payTotals(S.daily.log);
     const existing  = allHist[TODAY];
     if(existing){
       allHist[TODAY] = {
@@ -2613,7 +2579,6 @@ let mxPhotoPreview=null;   // dataURL preview for the newly-picked file
 let mxPhotoRemoved=false;  // user explicitly removed the photo
 let mxCurrentCurrency='TWD';
 let mxActualPriceTouched=false;
-const MX_STATUS_OPTS=['製作中','已到貨','已上架','已售完'];
 const MX_STATUS_COLOR={'製作中':['var(--warn)','var(--warn-bg)'],'已到貨':['var(--accent2)','var(--accent2-bg)'],'已上架':['var(--accent)','var(--accent-bg)'],'已售完':['var(--text3)','var(--s2)']};
 
 function mxEsc(s){return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -2629,17 +2594,18 @@ async function initMx(){
 async function mxLoadFromCloud(){
   const {data,error}=await sb.from('merch_items').select('*').order('sort_order',{ascending:true});
   if(error){showToast('讀取周邊紀錄失敗，請確認雲端資料表已建立');console.error(error);MX_ITEMS=[];renderMxAll();return;}
-  MX_ITEMS=(data||[]).map(r=>({
-    id:r.id,name:r.name,category:r.category,vendor:r.vendor,spec:r.spec,
-    orderDate:r.order_date,qty:r.qty,sampleFee:r.sample_fee,unitPrice:r.unit_price,shipping:r.shipping,
-    currency:r.currency||'TWD',
-    totalAmount:r.total_amount,markup:r.markup,actualPrice:r.actual_price,
-    status:r.status,photoPath:r.photo_path,sortOrder:r.sort_order||0,createdAt:r.created_at,
-    productId:r.product_id||null,
-    variants:Array.isArray(r.variants)&&r.variants.length?r.variants:null
-  }));
+  MX_ITEMS=(data||[]).map(mxFromRow);
   renderMxAll();
 }
+const mxFromRow=r=>({
+  id:r.id,name:r.name,category:r.category,vendor:r.vendor,spec:r.spec,
+  orderDate:r.order_date,qty:r.qty,sampleFee:r.sample_fee,unitPrice:r.unit_price,shipping:r.shipping,
+  currency:r.currency||'TWD',
+  totalAmount:r.total_amount,markup:r.markup,actualPrice:r.actual_price,
+  status:r.status,photoPath:r.photo_path,sortOrder:r.sort_order||0,createdAt:r.created_at,
+  productId:r.product_id||null,
+  variants:Array.isArray(r.variants)&&r.variants.length?r.variants:null
+});
 function renderMxAll(){renderMxTabs();renderMxGrid();}
 
 function renderMxTabs(){
@@ -2758,6 +2724,19 @@ function placeDate(){
   else document.querySelector('.pl-topheader').insertBefore(w,document.getElementById('mxTopSettingsBtn'));
 }
 mqMobile.addEventListener('change',placeDate);placeDate();
+
+// ── Ctrl／⌘ + S：視窗開著就存那個視窗；否則把今天的帳立刻寫進雲端（其他資料都是即改即存）──
+async function saveAll(){
+  if(isOpen('itemModal')) return saveItem();
+  if(isOpen('mxItemModal')) return saveMxItem();
+  save();await pushDateToCloud(TODAY);showToast('已儲存');
+}
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
+    e.preventDefault();
+    if(document.getElementById('plShell').style.display!=='none')saveAll();
+  }
+});
 
 // ── 貼上／拖曳圖片：商品視窗與周邊視窗的照片區都可以 ──
 const imageOf=list=>[...(list||[])].map(x=>x.getAsFile?(x.kind==='file'?x.getAsFile():null):x).find(f=>f&&f.type&&f.type.startsWith('image/'))||null;
@@ -2971,16 +2950,8 @@ async function saveMxItem(){
   const priceRaw=document.getElementById('mxActualPrice').value.trim();       // 空白＝沒填；0＝贈品（售價 0）
   const actualPrice=parseFloat(priceRaw)||0;
 
-  let photoPath=mxPhotoPath;
-  if(mxPhotoRemoved) photoPath=null;
-  const photoFile=mxPhotoFile,photoRemoved=mxPhotoRemoved&&!mxPhotoFile;   // 先記下來，等一下同步到記帳要用
-  if(photoFile){
-    const ext=(photoFile.name.split('.').pop()||'jpg').toLowerCase();
-    const path=`${Date.now()}_${Math.random().toString(36).slice(2,8)}.${ext}`;
-    const {error:upErr}=await sb.storage.from(MX_BUCKET).upload(path,photoFile);
-    if(upErr){showToast('照片上傳失敗，請確認雲端 Storage 已設定');console.error(upErr);return;}
-    photoPath=path;
-  }
+  const photoFile=mxPhotoFile,photoRemoved=mxPhotoRemoved&&!photoFile;   // 先記下來，等一下同步到記帳要用
+  const photoPath=photoFile?`${Date.now()}_${Math.random().toString(36).slice(2,8)}.${extOf(photoFile)}`:(mxPhotoRemoved?null:mxPhotoPath);
 
   const row={
     id:mxEditingId||mxUid(),
@@ -2999,20 +2970,25 @@ async function saveMxItem(){
   if(variants) row.variants=variants;
   else if(existing&&existing.variants) row.variants=null;       // 關掉多款式
   const syncTo=document.getElementById('mxSyncTo').value;
-  // 同步到既有記帳商品前先確認：不能違反「多款式只能一對一連結」（數量變少時庫存會自動重新分配，不會擋）
-  if(syncTo&&syncTo!=='__new__'){
-    try{
-      const plan=await planStockSync(syncTo,{id:row.id,qty,variants});
-      if(plan.error){showToast(plan.error);return;}
-    }catch(e){console.error(e);showToast('讀取記帳庫存失敗，請確認已執行 setup_stock.sql 與 setup_variants.sql');return;}
-  }
+  // 照片上傳與「同步到既有記帳商品前的確認」同時進行：多款式只能一對一連結（數量變少時庫存會自動重新分配，不會擋）
+  try{
+    const [plan,up]=await Promise.all([
+      syncTo&&syncTo!=='__new__'?planStockSync(syncTo,{id:row.id,qty,variants}):null,
+      photoFile?sb.storage.from(MX_BUCKET).upload(photoPath,photoFile):null]);
+    if(up&&up.error){console.error(up.error);showToast('照片上傳失敗，請確認雲端 Storage 已設定');return;}
+    if(plan&&plan.error){if(photoFile)dropPhoto(MX_BUCKET,photoPath);showToast(plan.error);return;}
+  }catch(e){console.error(e);showToast('讀取記帳庫存失敗，請確認已執行 setup_stock.sql 與 setup_variants.sql');return;}
+
+  // 先更新畫面、關掉視窗，其餘在背景存
+  const local=mxFromRow({...row,product_id:existing?existing.productId:null,created_at:existing?existing.createdAt:null});
+  if(existing)MX_ITEMS[MX_ITEMS.indexOf(existing)]=local;else MX_ITEMS.push(local);
+  renderMxAll();closeMxModal();showToast('已儲存');
   const {error}=await sb.from('merch_items').upsert(row);
   if(error){
     console.error(error);
-    showToast(/variants/.test(error.message||'')?'請先在 Supabase 執行 setup_variants.sql':'儲存失敗，請確認雲端資料表已建立');
-    return;
+    showToast(/variants/.test(error.message||'')?'請先在 Supabase 執行 setup_variants.sql':'儲存失敗，已還原');
+    await mxLoadFromCloud();return;
   }
-  closeMxModal();showToast('已儲存 ✓');
   if(existing&&existing.photoPath&&existing.photoPath!==photoPath) dropPhoto(MX_BUCKET,existing.photoPath);   // 換圖／刪圖後清掉舊檔
   let synced=null;
   try{
@@ -3024,8 +3000,7 @@ async function saveMxItem(){
   }
   await mxLoadFromCloud();
   if(synced){
-    showToast(synced.photoFailed?'已儲存，但圖片同步到記帳失敗'
-      :`已儲存 ✓ 記帳庫存${synced.adjusted?'已重新分配':''}：現場 ${synced.onsite}／雲端 ${synced.cloud}／已售出 ${synced.sold}`);
+    if(synced.photoFailed)showToast('已儲存，但圖片同步到記帳失敗');
     await loadItemsFromCloud();rAll();
   }
 }
@@ -3162,9 +3137,6 @@ function validateVariantStock(rows){
   return null;
 }
 // 兩份款式清單是否完全相同（用來確認視窗開著的期間周邊沒被改過）
-function sameVariantSet(a,b){
-  return a.length===b.length&&a.every((v,i)=>v.id===b[i].id&&v.qty===b[i].qty);
-}
 // 依周邊的新資料，算出記帳該有的庫存：
 // 數量比現有的現場＋已售出小時不再擋住：自動縮減（已售出優先），拆成多款式時把現有庫存依序分給各款
 //  exp = {qty, variants:[{id,name,qty}]|null}（周邊的總數量／款式）
