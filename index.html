@@ -957,7 +957,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
       <div class="mx-form-right" id="mxFormRight">
         <div class="mf"><label>商品名稱 *</label><input id="mxName" placeholder="例：花花獅 壓克力吊飾"></div>
         <div class="mf-row2">
-          <div class="mf"><label>分類</label><input id="mxCategory" placeholder="例：吊飾" list="mxCatList"><datalist id="mxCatList"></datalist></div>
+          <div class="mf"><label>分類</label><select id="mxCategory" onchange="catSel('mxCategory')"></select><input id="mxCategoryNew" type="text" maxlength="8" placeholder="輸入新分類名稱" style="display:none;margin-top:6px"></div>
           <div class="mf"><label>廠商</label><input id="mxVendor" placeholder="例：OO印刷"></div>
         </div>
         <div class="mf"><label>規格</label><textarea id="mxSpec" placeholder="材質／尺寸／顏色等"></textarea></div>
@@ -1062,7 +1062,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
         <button type="button" class="toggle-switch" id="igiftTg" role="switch" aria-checked="false" onclick="toggleGift()" title="贈品：價格可不填"><span class="knob"></span></button>
       </div>
     </div>
-    <div class="mf"><label>分類</label><input id="icat" type="text" maxlength="8" placeholder="例：耳環" list="icatList"><datalist id="icatList"></datalist></div>
+    <div class="mf"><label>分類</label><select id="icat" onchange="catSel('icat')"></select><input id="icatNew" type="text" maxlength="8" placeholder="輸入新分類名稱" style="display:none;margin-top:6px"></div>
     <div class="mf">
       <div class="bundle-section">
         <div class="bundle-section-title">
@@ -2145,8 +2145,10 @@ const PH_SVG='<svg class="ph-svg" viewBox="0 0 24 24" width="30" height="30" fil
 let _modalGift=false;
 function setGiftToggle(on){
   _modalGift=on;
+  const pi=document.getElementById('iprice');pi.disabled=on;
+  if(on)pi.value='0';else if(pi.value==='0')pi.value='';       // 贈品售價固定 0
   const tg=document.getElementById('igiftTg');tg.classList.toggle('on',on);tg.setAttribute('aria-checked',String(on));
-  document.getElementById('iprice').placeholder=on?'選填':'150';
+  document.getElementById('iprice').placeholder=on?'0':'150';
 }
 function toggleGift(){setGiftToggle(!_modalGift);}
 let _currentEditImagePath=null;
@@ -2155,18 +2157,18 @@ let _photoFile=null;     // 新選的照片（已壓縮），儲存時才上傳
 function openAddItem(){
   document.getElementById('itemModalTitle').textContent='新增商品';document.getElementById('eid').value='';document.getElementById('itemDupBtn').style.display='none';
   document.getElementById('iname').value='';document.getElementById('iprice').value='';setGiftToggle(false);
-  document.getElementById('icat').value=activeTab==='全部'?'':activeTab;
+  fillCatSelect('icat',activeTab==='全部'?'':activeTab);
   _currentEditImagePath=null;_previewDataUrl=null;_photoFile=null;
   _modalBundles=[];renderBundleRows();
   document.getElementById('istockOnsite').value=0;document.getElementById('istockCloud').value=0;document.getElementById('istockSold').value=0;
   _stockEdited=[];applyLinkedInfo(null,null);
-  renderItemPhoto();fillCatList();document.getElementById('itemModal').style.display='flex';
+  renderItemPhoto();document.getElementById('itemModal').style.display='flex';
 }
 function openEditItem(id){
   const item=S.items.find(i=>i.id===id);if(!item)return;
   document.getElementById('itemModalTitle').textContent='編輯商品';document.getElementById('eid').value=id;document.getElementById('itemDupBtn').style.display='flex';
-  document.getElementById('iname').value=item.name;document.getElementById('iprice').value=item.isGift&&!item.price?'':item.price;setGiftToggle(!!item.isGift);
-  document.getElementById('icat').value=item.cat;
+  document.getElementById('iname').value=item.name;document.getElementById('iprice').value=item.price;setGiftToggle(!!item.isGift);
+  fillCatSelect('icat',item.cat);
   _photoFile=null;
   _currentEditImagePath=item.image_path||null;
   _previewDataUrl=item.image_url||null;
@@ -2177,7 +2179,7 @@ function openEditItem(id){
     if(document.getElementById('eid').value!==id)return;   // 視窗已經換成別的商品了
     applyLinkedInfo(info,item);
   });
-  renderItemPhoto();fillCatList();document.getElementById('itemModal').style.display='flex';
+  renderItemPhoto();document.getElementById('itemModal').style.display='flex';
 }
 // ── 庫存：現場 + 雲端 + 已售出 必須等於周邊「數量」（沒連結周邊的商品不受限制）──
 // 周邊有開「多款式」時，每一款各自分配現場／雲端／已售出，且每款三項相加 = 該款數量
@@ -2329,13 +2331,30 @@ function allCats(){
   const mx=typeof MX_ITEMS==='undefined'?[]:MX_ITEMS;     // 周邊的程式在後面的 script，登入很快時可能還沒載入
   return [...new Set([...S.items.map(i=>i.cat),...mx.map(i=>i.category).filter(Boolean)])];
 }
-function fillCatList(){
-  document.getElementById('icatList').innerHTML=allCats().map(c=>`<option value="${c}">`).join('');
+// 分類下拉選單（記帳與周邊共用）：列出現有分類，最後一項「＋ 新增分類…」才會出現輸入框
+function fillCatSelect(id,value){
+  const sel=document.getElementById(id),inp=document.getElementById(id+'New'),cats=allCats();
+  if(value&&!cats.includes(value))cats.push(value);
+  sel.innerHTML='';
+  sel.add(new Option('選擇分類…',''));
+  cats.forEach(c=>sel.add(new Option(c,c)));
+  sel.add(new Option('＋ 新增分類…','__new__'));
+  sel.value=value||(cats.length?'':'__new__');
+  inp.value='';inp.style.display=sel.value==='__new__'?'':'none';
+}
+function catSel(id){
+  const sel=document.getElementById(id),inp=document.getElementById(id+'New');
+  inp.style.display=sel.value==='__new__'?'':'none';
+  if(sel.value==='__new__')inp.focus();
+}
+function readCat(id){
+  const sel=document.getElementById(id);
+  return (sel.value==='__new__'?document.getElementById(id+'New').value:sel.value).trim();
 }
 function closeItemModal(){document.getElementById('itemModal').style.display='none';}
 async function saveItem(){
-  const name=document.getElementById('iname').value.trim();const price=parseInt(document.getElementById('iprice').value)||0;
-  const cat=document.getElementById('icat').value.trim()||'其他';
+  const name=document.getElementById('iname').value.trim();const price=_modalGift?0:parseInt(document.getElementById('iprice').value)||0;
+  const cat=readCat('icat')||'其他';
   if(!name||(!_modalGift&&price<1)){showToast('請填寫名稱與有效價格');return;}
   const bundles=_modalBundles.filter(b=>b.qty>=2&&b.price>0);
   const eid=document.getElementById('eid').value;
@@ -2629,7 +2648,6 @@ function renderMxTabs(){
   let html=`<div class="tab ${mxCurrentTab==='all'?'on':''}" onclick="setMxTab('all')">全部</div>`;
   html+=cats.map(c=>`<div class="tab ${mxCurrentTab===c?'on':''}" data-cat="${mxEsc(c)}" onclick="tabClick(event,'${mxEsc(c)}',true)" title="雙擊改名">${mxEsc(c)}</div>`).join('');
   const x=wrap.scrollLeft;wrap.innerHTML=html;wrap.scrollLeft=x;updateTabFade(wrap);
-  document.getElementById('mxCatList').innerHTML=cats.map(c=>`<option value="${mxEsc(c)}">`).join('');
 }
 function setMxTab(t){mxCurrentTab=t;renderMxTabs();renderMxGrid();resetScroll(document.querySelector('#viewMerch .items-scroll'));}
 
@@ -2640,7 +2658,7 @@ function getMxFiltered(){
 function renderMxGrid(){
   const list=getMxFiltered();
   const grid=document.getElementById('mxItemsGrid');
-  let html=`<div class="add-card" onclick="openMxAdd()"><span class="plus" style="font-size:28px;line-height:1">＋</span><span>新增紀錄</span></div>`;
+  let html='';
   list.forEach(it=>{
     const unitCost=(it.qty?(it.totalAmount||0)/it.qty:0);
     const url=mxPublicUrl(it.photoPath);
@@ -2657,7 +2675,7 @@ function renderMxGrid(){
       </div>
     </div>`;
   });
-  grid.innerHTML=html;
+  grid.innerHTML=html+`<div class="add-card" onclick="openMxAdd()"><span class="plus" style="font-size:28px;line-height:1">＋</span><span>新增紀錄</span></div>`;
 }
 
 // ── 周邊卡片拖曳排序 ──
@@ -2768,12 +2786,12 @@ async function duplicateItem(){
   const id=document.getElementById('eid').value;
   const item=S.items.find(i=>i.id===id);if(!item)return;
   const name=document.getElementById('iname').value,price=document.getElementById('iprice').value,
-        cat=document.getElementById('icat').value,gift=_modalGift,bundles=JSON.parse(JSON.stringify(_modalBundles));
+        cat=readCat('icat'),gift=_modalGift,bundles=JSON.parse(JSON.stringify(_modalBundles));
   const hadPhoto=!!_previewDataUrl,oldFile=_photoFile,path=_currentEditImagePath;
   openAddItem();
   document.getElementById('itemModalTitle').textContent='新增商品（複製）';
   document.getElementById('iname').value=name+' 複製';
-  document.getElementById('iprice').value=price;document.getElementById('icat').value=cat;
+  document.getElementById('iprice').value=price;fillCatSelect('icat',cat);
   setGiftToggle(gift);_modalBundles=bundles;renderBundleRows();
   if(hadPhoto){
     try{
@@ -2865,7 +2883,7 @@ function openMxAdd(){
   document.getElementById('mxModalTitle').textContent='新增紀錄';
   document.getElementById('mxDelBtn').style.display='none';document.getElementById('mxDupBtn').style.display='none';
   document.getElementById('mxName').value='';
-  document.getElementById('mxCategory').value='';
+  fillCatSelect('mxCategory','');
   document.getElementById('mxVendor').value='';
   document.getElementById('mxSpec').value='';
   document.getElementById('mxDate').value=new Date().toISOString().slice(0,10);
@@ -2890,7 +2908,7 @@ function openMxEdit(id){
   document.getElementById('mxModalTitle').textContent='編輯紀錄';
   document.getElementById('mxDelBtn').style.display='flex';document.getElementById('mxDupBtn').style.display='flex';
   document.getElementById('mxName').value=it.name||'';
-  document.getElementById('mxCategory').value=it.category||'';
+  fillCatSelect('mxCategory',it.category||'');
   document.getElementById('mxVendor').value=it.vendor||'';
   document.getElementById('mxSpec').value=it.spec||'';
   document.getElementById('mxDate').value=it.orderDate||'';
@@ -2898,7 +2916,7 @@ function openMxEdit(id){
   document.getElementById('mxSample').value=(it.sampleFee||0)/divisor;
   document.getElementById('mxUnitPrice').value=(it.unitPrice||0)/divisor;
   document.getElementById('mxShip').value=(it.shipping||0)/divisor;
-  document.getElementById('mxActualPrice').value=it.actualPrice||'';
+  document.getElementById('mxActualPrice').value=it.actualPrice==null?'':it.actualPrice;   // 0（贈品）要顯示成 0，不然會被建議售價蓋掉
   document.getElementById('mxStatus').value=it.status||'';
   document.querySelectorAll('#mxCurrencyToggle .cur-opt').forEach(b=>b.classList.toggle('on', b.dataset.cur===mxCurrentCurrency));
   renderMxPhotoBox();
@@ -2950,7 +2968,8 @@ async function saveMxItem(){
   const ship=(parseFloat(document.getElementById('mxShip').value)||0)*mul;
   const total=sample+(unitPrice*qty)+ship;
   const markup=MX_SETTINGS.defaultMarkup;
-  const actualPrice=parseFloat(document.getElementById('mxActualPrice').value)||0;
+  const priceRaw=document.getElementById('mxActualPrice').value.trim();       // 空白＝沒填；0＝贈品（售價 0）
+  const actualPrice=parseFloat(priceRaw)||0;
 
   let photoPath=mxPhotoPath;
   if(mxPhotoRemoved) photoPath=null;
@@ -2966,7 +2985,7 @@ async function saveMxItem(){
   const row={
     id:mxEditingId||mxUid(),
     name,
-    category:document.getElementById('mxCategory').value.trim()||null,
+    category:readCat('mxCategory')||null,
     vendor:document.getElementById('mxVendor').value.trim()||null,
     spec:document.getElementById('mxSpec').value.trim()||null,
     order_date:document.getElementById('mxDate').value||null,
@@ -2997,7 +3016,7 @@ async function saveMxItem(){
   if(existing&&existing.photoPath&&existing.photoPath!==photoPath) dropPhoto(MX_BUCKET,existing.photoPath);   // 換圖／刪圖後清掉舊檔
   let synced=null;
   try{
-    synced=await syncMerchToProduct({id:row.id,name,category:row.category,actualPrice,qty,variants,syncTo,
+    synced=await syncMerchToProduct({id:row.id,name,category:row.category,actualPrice:priceRaw===''?null:actualPrice,qty,variants,syncTo,
       currentProductId:existing?existing.productId:null,
       photo:{newFile:photoFile,removed:photoRemoved,path:photoPath}});
   }catch(e){
@@ -3294,14 +3313,16 @@ async function syncMerchToProduct(m){
     }
     return null;
   }
-  const price=Math.round(m.actualPrice)||0;
+  const blank=m.actualPrice==null;                 // 周邊沒填售價：不動記帳的價格
+  const price=blank?0:Math.round(m.actualPrice)||0;
+  const isGift=!blank&&price===0;                  // 周邊把實際定價設成 0 ＝ 贈品（記帳售價固定 0）
   const category=m.category||'其他';
   let productId,plan,curImage=null;
   if(m.syncTo==='__new__'){                        // 新增為記帳商品：數量全部先放雲端
     plan=reconcileStock({qty:Math.round(Number(m.qty))||0,variants:hasVariants(m.variants)?m.variants:null},
                         {onsite:0,sold:0,variants:null});
     const sort_order=await syncNextSortOrder('products');
-    const row={name:m.name,price,category,image_url:null,bundles:null,sort_order,
+    const row={name:m.name,price,is_gift:price===0,category,image_url:null,bundles:null,sort_order,
                stock_onsite:plan.onsite,stock_cloud:plan.cloud,stock_sold:plan.sold};
     if(plan.variants) row.variants=plan.variants;
     const {data,error}=await sb.from('products').insert(row).select('id').single();
@@ -3313,7 +3334,7 @@ async function syncMerchToProduct(m){
     if(plan.error) throw new Error(plan.error);
     curImage=plan.imagePath;
     const patch={category,stock_cloud:plan.cloud};
-    if(price>0) patch.price=price;                 // 實際定價沒填(0)時，不要把記帳原本的價格洗掉
+    if(!blank){patch.price=price;patch.is_gift=isGift;}   // 周邊有填售價就同步（0 就是贈品）；沒填就不要把記帳原本的價格洗掉
     if(plan.variants){patch.variants=plan.variants;patch.stock_onsite=plan.onsite;patch.stock_sold=plan.sold;}
     else if(plan.hadVariants){patch.variants=null;patch.stock_onsite=plan.onsite;patch.stock_sold=plan.sold;}   // 周邊關掉多款式了
     const {data,error}=await sb.from('products').update(patch).eq('id',productId).select('id');
