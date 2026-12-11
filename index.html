@@ -455,6 +455,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 .modal-header-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;margin-bottom:16px}
 .modal-header-row h3{margin:0;text-align:center;font-size:16px;font-weight:700}
 .modal-header-actions{display:flex;gap:4px;justify-content:flex-end}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.sm{width:14px;height:14px}
 .modal-icon-btn{width:30px;height:30px;border-radius:50%;border:none;background:transparent;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
 .modal-icon-btn:hover{background:var(--s2);color:var(--text)}
 .modal-icon-btn.danger{color:var(--danger)}
@@ -465,6 +467,9 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 .mf label{display:block;font-size:13px;color:var(--text2);margin-bottom:4px;font-weight:500}
 .mf input,.mf select,.mf textarea{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:var(--r);font-size:15px;color:var(--text);background:var(--surface);font-family:var(--font)}
 .mf.readonly input{background:var(--s2);color:var(--text2)}
+.mf input:not([type=checkbox]),.mf select{height:40px}
+.mf input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;text-align:left}
+.mf input[type=date]::-webkit-date-and-time-value{text-align:left}
 .mf input:focus,.mf select:focus,.mf textarea:focus{outline:none;border-color:var(--border2)}
 .mf textarea{resize:vertical;min-height:56px;line-height:1.5}
 
@@ -484,9 +489,13 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 .gift-price-row{display:flex;align-items:center;gap:8px}
 .gift-price-row input{flex:1;min-width:0}
 .photo-over{outline:2px dashed var(--accent);outline-offset:-4px}
-.item-photo-box{position:relative;width:100%;max-width:200px;margin:0 auto 10px}
-.item-photo-box .mx-photo-main{font-size:0}
-.item-photo-box .rm{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;border:none;background:var(--danger);color:#fff;cursor:pointer;font-size:12px;display:none;align-items:center;justify-content:center;padding:0}
+/* 照片區塊（記帳、周邊共用）：全寬，移除鈕在照片裡的右上角 */
+.photo-box{position:relative;width:100%;margin-bottom:10px}
+.photo-main{width:100%;aspect-ratio:1/1;border-radius:var(--rl);background:var(--s2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.photo-main img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-rm{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#fff;font-size:15px;line-height:1;padding:0;cursor:pointer;display:none;align-items:center;justify-content:center}
+.photo-box.has .photo-rm{display:flex}
+#itemModal .photo-main{aspect-ratio:16/10}
 .ph-svg{color:var(--text3);opacity:.7}
 .tab-edit-input{width:80px;font:inherit;border:none;outline:none;background:transparent;text-align:center;color:inherit}
 .gift-lbl{font-size:12px;color:var(--text2);white-space:nowrap}
@@ -495,7 +504,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 .tier-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:13px}
 .tier-row input{width:70px}
 .tier-row select{flex:1;min-width:0}
-.tier-row .tier-x{border:none;background:none;color:var(--text3);cursor:pointer;font-size:16px;padding:0 4px}
+.tier-row .tier-x{border:none;background:none;color:var(--danger);cursor:pointer;padding:0 4px;display:flex}
 .tier-add{border:1px dashed var(--border2);background:none;color:var(--text2);border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer}
 .cart-row.gift-line .cart-name{color:var(--accent)}
 .bundle-row.off .bundle-in,.bundle-row.off .bundle-qty-label{opacity:.45}
@@ -620,7 +629,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 .calc-box{background:var(--accent-bg);border:1px solid var(--border);border-radius:var(--r);padding:12px 13px;margin:4px 0 14px}
 .calc-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text2);padding:3px 0}
 .calc-row.main{font-size:16px;font-weight:700;color:var(--accent);padding-top:6px;margin-top:4px;border-top:1px solid var(--border)}
-.mf-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mf-row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .stock-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .stock-hint{font-size:12px;color:var(--text2);margin-top:5px;min-height:0}
 .stock-hint:empty{display:none}
@@ -632,7 +641,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 #itemModal .modal-header-row{margin-bottom:10px}
 #itemModal .mf{margin-bottom:8px}
 #itemModal .mf label{font-size:12px;margin-bottom:2px}
-#itemModal .mf>input,#itemModal .mf select,#itemModal .stock-row input{padding:6px 10px;font-size:14px}
+#itemModal .mf>input,#itemModal .gift-price-row input,#itemModal .mf select,#itemModal .stock-row input{padding:6px 10px;font-size:14px;height:34px}
 #itemModal #itemModal .bundle-section{margin-top:0}
 #itemModal .bundle-section-title{margin-bottom:2px}
 #itemModal .bundle-row{padding:3px 0;gap:6px}
@@ -645,7 +654,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 .stock-var-head .vqty{font-size:12px;color:var(--text2)}
 .stock-var-hint{font-size:12px;color:var(--danger);margin-top:3px}
 .stock-var-hint:empty{display:none}
-.mf-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mf-row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mx-variants{margin:2px 0 10px}
 .mx-variants-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--text2);font-weight:500;margin-bottom:6px}
 .mx-variant-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
@@ -667,17 +676,14 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 .mx-wide-modal{width:680px;max-width:92vw;height:600px;max-height:88vh;display:flex;flex-direction:column;padding:20px}
 .mx-form-body{display:flex;gap:20px;flex:1;overflow:hidden;margin-top:6px}
 .mx-form-left{width:220px;flex-shrink:0;display:flex;flex-direction:column;gap:10px}
-.mx-photo-main{width:100%;aspect-ratio:1/1;border-radius:var(--rl);background:var(--s2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--text3);cursor:pointer;overflow:hidden;flex-shrink:0}
-.mx-photo-main img{width:100%;height:100%;object-fit:cover;display:block}
-.rm{border:none;background:rgba(0,0,0,.55);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;line-height:1}
 .mx-form-right{flex:1;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;padding-right:2px;min-width:0}
 .mx-form-right::-webkit-scrollbar{display:none;width:0;height:0}
 @media(max-width:680px){
   .mx-wide-modal{width:94vw;height:auto;max-height:92vh}
   .mx-form-body{flex-direction:column;overflow-y:auto;scrollbar-width:none}
   .mx-form-body::-webkit-scrollbar{display:none}
-  .mx-form-left{width:100%;flex-direction:row;align-items:flex-start}
-  .mx-photo-main{width:96px;height:96px;flex-shrink:0}
+  .mx-form-left{width:100%}
+  .mx-form-left .photo-main{aspect-ratio:16/10}
   .mx-form-right{overflow:visible}
 }
 @media(max-width:768px){
@@ -708,6 +714,12 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></symbol>
+</svg>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -938,20 +950,20 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 <div id="mxItemModal" class="modal-overlay" style="display:none">
   <div class="modal mx-wide-modal">
     <div class="modal-header-row">
-      <button class="modal-icon-btn" onclick="closeMxModal()" title="返回"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
-      <h3 id="mxModalTitle">新增紀錄</h3>
+      <button class="modal-icon-btn" onclick="closeMxModal()" title="返回"><svg class="ic"><use href="#i-back"/></svg></button>
+      <h3 id="mxModalTitle">新增商品</h3>
       <div class="modal-header-actions">
-        <button class="modal-icon-btn" id="mxDupBtn" onclick="duplicateMxItem()" title="複製這筆紀錄" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-        <button class="modal-icon-btn danger" id="mxDelBtn" onclick="confirmDeleteMxItem()" title="刪除" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-        <button class="modal-icon-btn primary" onclick="saveMxItem()" title="儲存"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+        <button class="modal-icon-btn" id="mxDupBtn" onclick="duplicateMxItem()" title="複製這個商品" style="display:none"><svg class="ic"><use href="#i-copy"/></svg></button>
+        <button class="modal-icon-btn danger" id="mxDelBtn" onclick="confirmDeleteMxItem()" title="刪除這個商品" style="display:none"><svg class="ic"><use href="#i-trash"/></svg></button>
+        <button class="modal-icon-btn primary" onclick="saveMxItem()" title="儲存"><svg class="ic"><use href="#i-check"/></svg></button>
       </div>
     </div>
 
     <div class="mx-form-body">
       <div class="mx-form-left">
-        <div class="mx-photo-wrap" style="position:relative">
-          <div class="mx-photo-main" id="mxPhotoMain" onclick="document.getElementById('mxPhotoInput').click()">📦</div>
-          <button type="button" class="rm" id="mxPhotoRemoveBtn" style="display:none;position:absolute;top:6px;right:6px;width:22px;height:22px;font-size:12px" onclick="event.stopPropagation();removeMxPhoto()">×</button>
+        <div class="photo-box">
+          <div class="photo-main" id="mxPhotoMain" onclick="document.getElementById('mxPhotoInput').click()"></div>
+          <button type="button" class="photo-rm" onclick="event.stopPropagation();removeMxPhoto()" title="移除照片">×</button>
         </div>
         <input type="file" id="mxPhotoInput" accept="image/*" onchange="handleMxPhotoUpload(this)" style="display:none">
       </div>
@@ -1043,18 +1055,18 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16
 <div id="itemModal" class="modal-overlay" style="display: none;" onclick="if(event.target===this)closeItemModal()">
   <div class="modal">
     <div class="modal-header-row">
-      <button class="modal-icon-btn" onclick="closeItemModal()" title="取消"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+      <button class="modal-icon-btn" onclick="closeItemModal()" title="取消"><svg class="ic"><use href="#i-back"/></svg></button>
       <h3 id="itemModalTitle">編輯商品</h3>
       <div class="modal-header-actions">
-        <button class="modal-icon-btn" id="itemDupBtn" onclick="duplicateItem()" title="複製這個商品" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-        <button class="modal-icon-btn danger" id="itemDelBtn" onclick="delItem()" title="刪除這個商品" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-        <button class="modal-icon-btn primary" onclick="saveItem()" title="儲存"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+        <button class="modal-icon-btn" id="itemDupBtn" onclick="duplicateItem()" title="複製這個商品" style="display:none"><svg class="ic"><use href="#i-copy"/></svg></button>
+        <button class="modal-icon-btn danger" id="itemDelBtn" onclick="delItem()" title="刪除這個商品" style="display:none"><svg class="ic"><use href="#i-trash"/></svg></button>
+        <button class="modal-icon-btn primary" onclick="saveItem()" title="儲存"><svg class="ic"><use href="#i-check"/></svg></button>
       </div>
     </div>
     <input type="hidden" id="eid" value="">
-    <div class="item-photo-box">
-      <div class="mx-photo-main" id="iphotoBox" onclick="document.getElementById('iimage').click()"></div>
-      <button type="button" class="rm" id="removeImageBtn" onclick="event.stopPropagation();removeItemImage()" title="移除照片">×</button>
+    <div class="photo-box">
+      <div class="photo-main" id="iphotoBox" onclick="document.getElementById('iimage').click()"></div>
+      <button type="button" class="photo-rm" onclick="event.stopPropagation();removeItemImage()" title="移除照片">×</button>
       <input id="iimage" type="file" accept="image/*" onchange="previewImage(this)" style="display:none">
     </div>
     <div class="mf"><label>商品名稱</label><input id="iname" type="text" maxlength="16" placeholder="例：手工耳環"></div>
@@ -1334,22 +1346,34 @@ async function migrateDefaultItems(){
   if(error){showToast('匯入失敗');console.error(error);}
   else showToast('已匯入商品 ✓');
 }
-// 圖片空間為不公開，顯示前需要先換取一個有時效的簽名網址
-const _urlCache=new Map();     // path → {url, exp}：簽名網址快取，重新整理列表時不用再跟雲端要
+// 圖片空間為不公開，顯示前需要先換取簽名網址。網址有效 7 天、存在本機並重複使用：
+// 網址不變，瀏覽器才會直接用快取的圖片（以前每次載入都換新網址，所以每次都重新下載）
+const UPLOAD_OPTS={cacheControl:'31536000'};     // 檔名不會重複使用，可以讓瀏覽器長期快取
+const URL_TTL=7*86400, URL_KEY='pl_urls', ITEMS_KEY='pl_items';
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const _urlCache=new Map(Object.entries(lsGet(URL_KEY)||{}));     // path → {url, exp}
+const applyCachedUrls=()=>S.items.forEach(i=>{const c=_urlCache.get(i.image_path);if(c)i.image_url=c.url;});
 async function hydrateImageUrls(){
-  const now=Date.now();
-  const need=[];
-  S.items.forEach(i=>{
-    if(!i.image_path) return;
-    const c=_urlCache.get(i.image_path);
-    if(c&&c.exp>now) i.image_url=c.url; else need.push(i.image_path);
-  });
-  if(!need.length) return;
-  try{
-    const {data}=await sb.storage.from(PRODUCT_BUCKET).createSignedUrls(need,3600);   // 一次要全部，不是一張一次
-    (data||[]).forEach(d=>{if(d&&d.signedUrl)_urlCache.set(d.path,{url:d.signedUrl,exp:now+3300*1000});});
-  }catch(e){console.error(e);}
-  S.items.forEach(i=>{const c=_urlCache.get(i.image_path);if(c)i.image_url=c.url;});
+  const now=Date.now(),fresh=c=>c&&c.exp>now+86400e3;     // 剩不到一天就換新的
+  const need=[...new Set(S.items.filter(i=>i.image_path&&!fresh(_urlCache.get(i.image_path))).map(i=>i.image_path))];
+  if(need.length){
+    try{
+      const {data}=await sb.storage.from(PRODUCT_BUCKET).createSignedUrls(need,URL_TTL);   // 一次要全部，不是一張一次
+      (data||[]).forEach(d=>{if(d&&d.signedUrl)_urlCache.set(d.path,{url:d.signedUrl,exp:now+URL_TTL*1000});});
+    }catch(e){console.error(e);}
+  }
+  const live=new Set(S.items.map(i=>i.image_path));
+  [..._urlCache.keys()].forEach(k=>{if(!live.has(k))_urlCache.delete(k);});
+  lsSet(URL_KEY,Object.fromEntries(_urlCache));
+  applyCachedUrls();
+  lsSet(ITEMS_KEY,S.items.map(({image_url,...rest})=>rest));   // 下次開啟先用這份畫面，不用等雲端
+}
+// 一打開先用上次的商品清單畫面（雲端資料回來後再更新）
+function loadCachedItems(){
+  const c=lsGet(ITEMS_KEY);
+  if(!Array.isArray(c)||!c.length) return false;
+  S.items=c;applyCachedUrls();return true;
 }
 
 // ── CLOUD DAILY RECORDS（每日交易紀錄，含今日與歷史）──
@@ -1459,8 +1483,10 @@ function bundleHint(item){
     .map(b=>`${b.qty}個$${b.price}`).join('・');
 }
 
+// 內容沒變就不重畫，圖片才不會閃
+function setHTML(el,html){if(el._h===html)return;el._h=html;el.innerHTML=html;}
 function rAll(){
-  rTabs();rGrid();rCart();rStats();
+  renderTabs('pos');rGrid();rCart();rStats();
   if(activePanel==='hist'){rHist();rSummary();}
   if(activePanel==='settings')rSettings();
 }
@@ -1471,11 +1497,15 @@ function updateTabFade(el){
   el.classList.toggle('fade-l',more&&el.scrollLeft>2);
   el.classList.toggle('fade-r',more&&el.scrollLeft+el.clientWidth<el.scrollWidth-2);
 }
-function rTabs(){
-  const box=document.getElementById('tabsEl'),x=box.scrollLeft;
-  box.innerHTML=
-    cats().map(c=>`<div class="tab ${c===activeTab?'on':''}" data-cat="${c}" onclick="tabClick(event,'${c}')" ${editMode&&c!=='全部'?'title="雙擊改名"':''}>${c}</div>`).join('')+
-    `<div class="tab" style="border-style:dashed" onclick="openAddItem()">＋</div>`;
+// 分類列（記帳、周邊共用）：kind 是 'pos' 或 'mx'
+const TABS={
+  pos:{box:'tabsEl',get:()=>activeTab,set:c=>{activeTab=c;},grid:()=>rGrid(),scroll:'#leftPanel .items-scroll',canRename:()=>editMode,add:true},
+  mx:{box:'mxTabsRow',get:()=>mxCurrentTab,set:c=>{mxCurrentTab=c;},grid:()=>renderMxGrid(),scroll:'#viewMerch .items-scroll',canRename:()=>true}
+};
+function renderTabs(kind){
+  const T=TABS[kind],box=document.getElementById(T.box),x=box.scrollLeft;
+  box.innerHTML=cats().map(c=>`<div class="tab ${c===T.get()?'on':''}" data-cat="${mxEsc(c)}" onclick="tabClick(event,'${kind}')" ${T.canRename()&&c!=='全部'?'title="雙擊改名"':''}>${mxEsc(c)}</div>`).join('')+
+    (T.add?`<div class="tab" style="border-style:dashed" onclick="openAddItem()">＋</div>`:'');
   box.scrollLeft=x;updateTabFade(box);
 }
 // 雙擊分類（編輯模式）→ 就地改名；記帳與周邊同名的分類一起改
@@ -1484,7 +1514,7 @@ function startTabRename(el){
   el.innerHTML=`<input class="tab-edit-input" value="${old}" maxlength="8">`;
   const inp=el.firstChild;inp.focus();inp.select();
   let done=false;
-  const finish=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==old)renameCategory(old,v);else{rTabs();renderMxTabs();}};
+  const finish=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==old)renameCategory(old,v);else{renderTabs('pos');renderTabs('mx');}};
   inp.onkeydown=e=>{if(e.key==='Enter')finish(true);else if(e.key==='Escape')finish(false);};
   inp.onblur=()=>finish(true);
   inp.onclick=e=>e.stopPropagation();
@@ -1498,16 +1528,16 @@ async function renameCategory(old,nw){
   rAll();showToast('分類已改名（記帳與周邊同步）');
 }
 // 點分類：單擊切換；雙擊（記帳要在編輯模式）改名。用 click 的連點次數判斷，因為第一下點擊會重畫分類列，原生 dblclick 會掉
-function tabClick(e,c,isMx){
-  if(e.detail>=2&&(isMx||editMode)){startTabRename(e.currentTarget);return;}
-  isMx?setMxTab(c):setTab(c);
+function tabClick(e,kind){
+  const T=TABS[kind],c=e.currentTarget.dataset.cat;
+  if(e.detail>=2&&c!=='全部'&&T.canRename()){startTabRename(e.currentTarget);return;}
+  T.set(c);renderTabs(kind);T.grid();resetScroll(document.querySelector(T.scroll));
 }
-function setTab(c){activeTab=c;rTabs();rGrid();resetScroll(document.querySelector('#leftPanel .items-scroll'));}
 // 編輯模式：開啟時點商品卡片會進入編輯，關閉時點卡片是加入購物車
 function toggleEditMode(){
   editMode=!editMode;
   document.getElementById('editToggleBtn').classList.toggle('on',editMode);
-  rTabs();rGrid();
+  renderTabs('pos');rGrid();
 }
 
 function rGrid(){
@@ -1515,7 +1545,7 @@ function rGrid(){
     const hint = item.isGift ? '' : bundleHint(item);
     const visual = `<div class="mx-card-photo">${item.image_url?`<img src="${item.image_url}" loading="lazy" decoding="async">`:PH_SVG}</div>`;
     const action = editMode ? `openEditItem('${item.id}')` : `addCart('${item.id}')`;
-    return `<div class="item-card mx-card ${editMode?'edit-mode':''}" draggable="true" data-id="${item.id}" ondragstart="onCardDragStart(event,'${item.id}')" ondragover="onCardDragOver(event)" ondrop="onCardDrop(event,'${item.id}')" onclick="${action}">
+    return `<div class="item-card mx-card ${editMode?'edit-mode':''}" data-id="${item.id}" ${dragAttrs('pos',item.id)} onclick="${action}">
       <span class="ic-qty"></span>
       ${visual}
       <div class="mx-card-body">
@@ -1526,39 +1556,26 @@ function rGrid(){
       <div class="ic-ctrl"><button onclick="event.stopPropagation();changeQty('${item.id}',-1)" title="減少">−</button><button onclick="event.stopPropagation();changeQty('${item.id}',1)" title="增加">+</button></div>
     </div>`;
   };
-  if(activeTab==='全部'){
-    document.getElementById('itemsGrid').innerHTML=
-      S.items.map(cardHTML).join('')+
-      `<div class="add-card" onclick="openAddItem()"><span style="font-size:24px">＋</span><span>新增</span></div>`;
-  }else{
-    document.getElementById('itemsGrid').innerHTML=
-      filtered().map(cardHTML).join('')+
-      `<div class="add-card" onclick="openAddItem()"><span style="font-size:24px">＋</span><span>新增</span></div>`;
-  }
+  setHTML(document.getElementById('itemsGrid'),
+    (activeTab==='全部'?S.items:filtered()).map(cardHTML).join('')+
+    `<div class="add-card" onclick="openAddItem()"><span style="font-size:24px">＋</span><span>新增</span></div>`);
   syncCardQty();
 }
 
 // ── DRAG TO REORDER ──
-let _dragItemId=null;
-function onCardDragStart(e,id){_dragItemId=id;e.dataTransfer.effectAllowed='move';}
-function onCardDragOver(e){e.preventDefault();}
-async function onCardDrop(e,targetId){
+// ── 卡片拖曳排序（記帳、周邊共用）：拖到哪張就插在那張的位置，只把順序有變的那幾筆寫回雲端 ──
+const SORTERS={pos:{list:()=>S.items,render:()=>rGrid(),table:'products'},mx:{list:()=>MX_ITEMS,render:()=>renderMxGrid(),table:'merch_items'}};
+let _dragId=null;
+const dragAttrs=(kind,id)=>`draggable="true" ondragstart="_dragId='${id}';event.dataTransfer.effectAllowed='move'" ondragover="event.preventDefault()" ondrop="cardDrop(event,'${kind}','${id}')"`;
+async function cardDrop(e,kind,targetId){
   e.preventDefault();
-  if(!_dragItemId||_dragItemId===targetId)return;
-  const fromIdx=S.items.findIndex(i=>i.id===_dragItemId);
-  const toIdx=S.items.findIndex(i=>i.id===targetId);
-  _dragItemId=null;
-  if(fromIdx===-1||toIdx===-1)return;
-  const [moved]=S.items.splice(fromIdx,1);
-  S.items.splice(toIdx,0,moved);
-  rGrid();
-  await persistItemOrder();
-}
-// 把目前 S.items 的順序（拖曳後）寫回雲端的 sort_order
-async function persistItemOrder(){
-  try{
-    await Promise.all(S.items.map((it,idx)=>sb.from('products').update({sort_order:idx}).eq('id',it.id)));
-  }catch(e){console.error(e);}
+  const {list,render,table}=SORTERS[kind],L=list(),from=L.findIndex(i=>i.id===_dragId),to=L.findIndex(i=>i.id===targetId);
+  _dragId=null;
+  if(from<0||to<0||from===to)return;
+  L.splice(to,0,...L.splice(from,1));
+  render();
+  try{await Promise.all(L.slice(Math.min(from,to),Math.max(from,to)+1).map(it=>sb.from(table).update({sort_order:L.indexOf(it)}).eq('id',it.id)));}
+  catch(err){console.error(err);}
 }
 
 // ── CART ──
@@ -1651,7 +1668,7 @@ function rGiftTiers(){
   S.giftTiers=S.giftTiers||[];
   box.innerHTML=S.giftTiers.map((t,i)=>`<div class="tier-row">滿 <input class="si sm" type="number" min="1" value="${t.min||''}" onchange="setTier(${i},'min',this.value)"> 送
     <select class="si" onchange="setTier(${i},'productId',this.value)">${optsHtml()}</select>
-    <button class="tier-x" onclick="delTier(${i})" title="刪除">×</button></div>`).join('');
+    <button class="tier-x" onclick="delTier(${i})" title="刪除"><svg class="ic sm"><use href="#i-trash"/></svg></button></div>`).join('');
   [...box.querySelectorAll('select')].forEach((sel,i)=>{sel.value=S.giftTiers[i].productId||'';});
 }
 function setTier(i,k,v){S.giftTiers[i][k]=k==='min'?(parseInt(v)||0):v;saveGiftTiers();rCart();}
@@ -1777,7 +1794,7 @@ function renderHistDateFull(el,date,data){
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
       <span class="hist-day-total">${cur()}${data.total}</span>
       <button class="log-icon-btn" onclick="openHistNewEntry('${date}')" title="新增紀錄">+</button>
-      <button class="log-icon-btn danger" onclick="deleteWholeDay('${date}')" title="刪除整天">×</button>
+      <button class="log-icon-btn danger" onclick="deleteWholeDay('${date}')" title="刪除整天"><svg class="ic sm"><use href="#i-trash"/></svg></button>
     </div>
   </div>`;
   html+=payBadgesHTML(cashTotal,lpTotal);
@@ -1890,7 +1907,7 @@ function renderTodayHist(el){
       <span class="hist-day-total">${cur()}${S.daily.revenue}</span>
       <button class="log-icon-btn" onclick="openNewEntry()" title="新增紀錄">+</button>
       <button class="log-edit-btn" onclick="toggleDayDateEdit()">修改</button>
-      ${S.daily.log.length?`<button class="log-icon-btn danger" onclick="deleteWholeDay('${TODAY}')" title="刪除今日紀錄">×</button>`:''}
+      ${S.daily.log.length?`<button class="log-icon-btn danger" onclick="deleteWholeDay('${TODAY}')" title="刪除今日紀錄"><svg class="ic sm"><use href="#i-trash"/></svg></button>`:''}
     </div>
   </div>
   <div id="dayDateEditRow" style="display:none">
@@ -2137,105 +2154,58 @@ function toggleGift(){setGiftToggle(!_modalGift);}
 let _currentEditImagePath=null;
 let _previewDataUrl=null;
 let _photoFile=null;     // 新選的照片（已壓縮），儲存時才上傳
-function openAddItem(){
-  document.getElementById('itemModalTitle').textContent='新增商品';document.getElementById('eid').value='';document.getElementById('itemDupBtn').style.display=document.getElementById('itemDelBtn').style.display='none';
-  document.getElementById('iname').value='';document.getElementById('iprice').value='';setGiftToggle(false);
-  fillCatSelect('icat',activeTab==='全部'?'':activeTab);
-  _currentEditImagePath=null;_previewDataUrl=null;_photoFile=null;
-  _modalBundles=[];renderBundleRows();
-  document.getElementById('istockOnsite').value=0;document.getElementById('istockCloud').value=0;document.getElementById('istockSold').value=0;
-  _stockEdited=[];applyLinkedInfo(null,null);
-  renderItemPhoto();document.getElementById('itemModal').style.display='flex';
-}
-function openEditItem(id){
-  const item=S.items.find(i=>i.id===id);if(!item)return;
-  document.getElementById('itemModalTitle').textContent='編輯商品';document.getElementById('eid').value=id;document.getElementById('itemDupBtn').style.display=document.getElementById('itemDelBtn').style.display='flex';
-  document.getElementById('iname').value=item.name;document.getElementById('iprice').value=item.price;setGiftToggle(!!item.isGift);
-  fillCatSelect('icat',item.cat);
-  _photoFile=null;
-  _currentEditImagePath=item.image_path||null;
-  _previewDataUrl=item.image_url||null;
-  _modalBundles=item.bundles?JSON.parse(JSON.stringify(item.bundles)):[];renderBundleRows();
-  document.getElementById('istockOnsite').value=item.stockOnsite||0;document.getElementById('istockCloud').value=item.stockCloud||0;document.getElementById('istockSold').value=item.stockSold||0;
-  _stockEdited=[];applyLinkedInfo(null,null);
-  fetchLinkedInfo(id).catch(()=>null).then(info=>{    // 有連結周邊 → 顯示周邊數量並檢查（周邊有開多款式就改成每一款各自分配）
-    if(document.getElementById('eid').value!==id)return;   // 視窗已經換成別的商品了
-    applyLinkedInfo(info,item);
+// 記帳「商品」視窗：item 有值＝編輯，null＝新增
+function openItem(item){
+  const el=id=>document.getElementById(id);
+  el('itemModalTitle').textContent=item?'編輯商品':'新增商品';
+  el('eid').value=item?item.id:'';
+  el('itemDupBtn').style.display=el('itemDelBtn').style.display=item?'flex':'none';
+  el('iname').value=item?item.name:'';el('iprice').value=item?item.price:'';setGiftToggle(!!(item&&item.isGift));
+  fillCatSelect('icat',item?item.cat:(activeTab==='全部'?'':activeTab));
+  _photoFile=null;_currentEditImagePath=item&&item.image_path||null;_previewDataUrl=item&&item.image_url||null;
+  _modalBundles=item&&item.bundles?JSON.parse(JSON.stringify(item.bundles)):[];renderBundleRows();
+  writeStock({onsite:item?item.stockOnsite||0:0,cloud:item?item.stockCloud||0:0,sold:item?item.stockSold||0:0});
+  applyLinkedInfo(null,null);
+  if(item) fetchLinkedInfo(item.id).catch(()=>null).then(info=>{    // 有連結周邊 → 顯示周邊數量（周邊有開多款式就改成每一款各自分配）
+    if(el('eid').value===item.id) applyLinkedInfo(info,item);        // 視窗還開著同一個商品才套用
   });
-  renderItemPhoto();document.getElementById('itemModal').style.display='flex';
+  renderItemPhoto();el('itemModal').style.display='flex';
 }
+const openAddItem=()=>openItem(null);
+function openEditItem(id){const it=S.items.find(i=>i.id===id);if(it)openItem(it);}
+
 // ── 庫存：現場 + 雲端 + 已售出 必須等於周邊「數量」（沒連結周邊的商品不受限制）──
 // 周邊有開「多款式」時，每一款各自分配現場／雲端／已售出，且每款三項相加 = 該款數量
 let _modalLinked=null;      // 連結的周邊：{qty, variants:[{id,name,qty}]|null}；null = 沒連結
-let _stockEdited=[];        // 單一庫存：使用者動過的欄位（最近動的在最後），用來決定哪一欄自動補
-let _varEdited=[];          // 多款式：每一款各自的編輯順序
 let _varRows=[];            // 多款式：目前畫面上的款式 [{id,name,qty}]
-const STOCK_INPUT_ID={onsite:'istockOnsite',cloud:'istockCloud',sold:'istockSold'};
-function readStockInput(id){
-  const s=document.getElementById(id).value.trim();
-  return s===''?0:Number(s);
+const STOCK_FIELDS=['onsite','cloud','sold'];
+const STOCK_LABEL={onsite:'現場',cloud:'雲端',sold:'已售出'};
+// 庫存欄位的 id：單一庫存（i 不給）或第 i 款
+const stockIds=i=>i==null?{onsite:'istockOnsite',cloud:'istockCloud',sold:'istockSold'}
+  :Object.fromEntries(STOCK_FIELDS.map(f=>[f,`sv${i}_${f}`]));
+function readStock(i){
+  const ids=stockIds(i);
+  return Object.fromEntries(STOCK_FIELDS.map(f=>{const v=document.getElementById(ids[f]).value.trim();return [f,v===''?0:Number(v)];}));
 }
-function readStock(){
-  return {onsite:readStockInput('istockOnsite'),cloud:readStockInput('istockCloud'),sold:readStockInput('istockSold')};
-}
-const varInputId=(i,f)=>`sv${i}_${f}`;
-function readVarStock(i){
-  return {onsite:readStockInput(varInputId(i,'onsite')),cloud:readStockInput(varInputId(i,'cloud')),sold:readStockInput(varInputId(i,'sold'))};
-}
-// 決定哪一欄由系統自動補：填好兩項時，另一項自動算；第一次只動一欄時，現場／已售出由雲端補（雲端是預設的庫存）
-function stockRemainderField(order){
-  if(order.length>=2){
-    const lastTwo=order.slice(-2);
-    return ['onsite','cloud','sold'].find(f=>!lastTwo.includes(f));
-  }
-  return order[0]==='cloud'?null:'cloud';
-}
-// 算出自動補的欄位與數值（剩餘 = 數量 − 另外兩欄）；不需要補時回傳 null
-function autoStockRemainder(order,vals,qty){
-  const f=stockRemainderField(order);
-  if(!f) return null;
-  const others=['onsite','cloud','sold'].filter(k=>k!==f);
-  return {field:f,value:qty-others.reduce((a,k)=>a+(vals[k]||0),0)};
-}
-// 「已售出」增加 → 自動從現場庫存扣（不夠再扣雲端）；減少 → 退回現場。三項相加不變
-// strict（有連結周邊）：現場＋雲端不夠扣時，已售出最多只能增加到扣得到的數量
-function shiftSold(v,newSold,strict){
+function writeStock(vals,i){const ids=stockIds(i);STOCK_FIELDS.forEach(f=>{document.getElementById(ids[f]).value=vals[f];});}
+// 「已售出」增加 → 自動從現場庫存扣（不夠再扣雲端）；減少 → 退回現場。其他欄位自己改，不再自動補
+function shiftSold(v,newSold){
   newSold=Math.max(0,newSold);
   const d=newSold-v.sold;
-  if(d>0){
-    const s={...v};takeStock(s,d);
-    return strict?s:{...s,sold:v.sold+d};
-  }
+  if(d>0){const s={...v};takeStock(s,d);return {...s,sold:v.sold+d};}
   return {onsite:v.onsite-d,cloud:v.cloud,sold:newSold};
 }
 let _soldPrev={};     // 各「已售出」欄位上一次的值，用來算增減
 function snapSold(){
-  _soldPrev={single:readStockInput('istockSold')};
-  _varRows.forEach((v,i)=>{_soldPrev[i]=readStockInput(varInputId(i,'sold'));});
+  _soldPrev={};
+  [null,..._varRows.keys()].forEach(i=>{_soldPrev[i]=readStock(i).sold;});
 }
-function writeStock(vals,ids){for(const k of ['onsite','cloud','sold'])document.getElementById(ids[k]).value=vals[k];}
-function onStockInput(field){
+// 庫存欄位被改：只有「已售出」會連動扣庫存（i＝款式序號，單一庫存不給）
+function onStockInput(field,i){
   if(field==='sold'){
-    const cur=readStock();
-    writeStock(shiftSold({...cur,sold:_soldPrev.single||0},cur.sold,!!_modalLinked),STOCK_INPUT_ID);
-    return updateStockHint();
+    const cur=readStock(i);
+    writeStock(shiftSold({...cur,sold:_soldPrev[i]||0},cur.sold),i);
   }
-  _stockEdited=_stockEdited.filter(f=>f!==field);_stockEdited.push(field);
-  if(_modalLinked){
-    const r=autoStockRemainder(_stockEdited,readStock(),_modalLinked.qty);
-    if(r) document.getElementById(STOCK_INPUT_ID[r.field]).value=r.value;
-  }
-  updateStockHint();
-}
-function onVarStockInput(i,field){
-  if(field==='sold'){
-    const cur=readVarStock(i);
-    writeStock(shiftSold({...cur,sold:_soldPrev[i]||0},cur.sold,true),{onsite:varInputId(i,'onsite'),cloud:varInputId(i,'cloud'),sold:varInputId(i,'sold')});
-    return updateStockHint();
-  }
-  _varEdited[i]=_varEdited[i].filter(f=>f!==field);_varEdited[i].push(field);
-  const r=autoStockRemainder(_varEdited[i],readVarStock(i),_varRows[i].qty);
-  if(r) document.getElementById(varInputId(i,r.field)).value=r.value;
   updateStockHint();
 }
 // 周邊資料到手後：決定用「單一庫存」還是「每一款各自分配」的畫面
@@ -2244,45 +2214,45 @@ function applyLinkedInfo(info,item){
   const vbox=document.getElementById('stockVariants'),single=document.getElementById('stockSingle');
   const vmode=!!(info&&info.variants);
   single.style.display=vmode?'none':'';vbox.style.display=vmode?'':'none';
-  _varRows=vmode?info.variants:[];_varEdited=_varRows.map(()=>[]);
+  _varRows=vmode?info.variants:[];
   vbox.innerHTML=_varRows.map((v,i)=>{
     const s=item&&item.variants?item.variants.find(x=>x.id===v.id):null;
     const val=s?{onsite:s.onsite||0,cloud:s.cloud||0,sold:s.sold||0}:{onsite:0,cloud:v.qty,sold:0};   // 新的一款：數量全放雲端
-    const inp=(f,label)=>`<div><label>${label}</label><input id="${varInputId(i,f)}" type="number" min="0" step="1" value="${val[f]}" oninput="onVarStockInput(${i},'${f}')"></div>`;
+    const inp=f=>`<div><label>${STOCK_LABEL[f]}庫存</label><input id="sv${i}_${f}" type="number" min="0" step="1" value="${val[f]}" oninput="onStockInput('${f}',${i})"></div>`;
     return `<div class="stock-var"><div class="stock-var-head"><span class="vname">${mxEsc(v.name)}</span><span class="vqty">數量 ${v.qty}</span></div>
-      <div class="stock-row">${inp('onsite','現場庫存')}${inp('cloud','雲端庫存')}${inp('sold','已售出')}</div>
+      <div class="stock-row">${STOCK_FIELDS.map(inp).join('')}</div>
       <div class="stock-var-hint" id="sv${i}_hint"></div></div>`;
   }).join('');
   updateStockHint();
 }
+// 庫存提示：與周邊數量不同只是提醒，不會擋儲存（儲存時會再確認）
 function updateStockHint(){
   snapSold();
   const hint=document.getElementById('stockHint');
   if(!_modalLinked){hint.textContent='';hint.classList.remove('warn');return;}
+  const sum=v=>v.onsite+v.cloud+v.sold;
   if(_modalLinked.variants){
-    let bad=0;
+    let diff=0;
     _varRows.forEach((v,i)=>{
-      const s=readVarStock(i),sum=s.onsite+s.cloud+s.sold;
-      let msg='';
-      if(s.onsite<0||s.cloud<0||s.sold<0) msg=`已分配超過數量 ${v.qty}，請調整`;
-      else if(sum!==v.qty) msg=`合計 ${sum}，必須等於 ${v.qty}`;
-      document.getElementById(`sv${i}_hint`).textContent=msg;
-      if(msg) bad++;
+      const t=sum(readStock(i)),d=t!==v.qty;
+      document.getElementById(`sv${i}_hint`).textContent=d?`合計 ${t}，周邊數量 ${v.qty}`:'';
+      if(d)diff++;
     });
-    hint.textContent=bad?`有 ${bad} 款的庫存與周邊數量不符`:`數量 ${_modalLinked.qty}（來自周邊，共 ${_varRows.length} 款）`;
-    hint.classList.toggle('warn',bad>0);
+    hint.textContent=diff?`有 ${diff} 款的庫存與周邊數量不同`:`數量 ${_modalLinked.qty}（來自周邊，共 ${_varRows.length} 款）`;
+    hint.classList.toggle('warn',diff>0);
     return;
   }
-  const v=readStock(),sum=v.onsite+v.cloud+v.sold,q=_modalLinked.qty;
-  if(v.onsite<0||v.cloud<0||v.sold<0){hint.textContent=`已分配超過周邊數量 ${q}，請調整`;hint.classList.add('warn');}
-  else if(sum===q){hint.textContent=`數量 ${q}（來自周邊）`;hint.classList.remove('warn');}
-  else{hint.textContent=`現場＋雲端＋已售出 = ${sum}，必須等於周邊數量 ${q}`;hint.classList.add('warn');}
+  const t=sum(readStock()),q=_modalLinked.qty;
+  hint.textContent=t===q?`數量 ${q}（來自周邊）`:`合計 ${t}，周邊數量 ${q}`;
+  hint.classList.toggle('warn',t!==q);
 }
-// 照片區塊（跟周邊同樣式）：有照片就顯示，沒有就顯示灰色圖示
-function renderItemPhoto(){
-  document.getElementById('iphotoBox').innerHTML=_previewDataUrl?`<img src="${_previewDataUrl}">`:PH_SVG;
-  document.getElementById('removeImageBtn').style.display=_previewDataUrl?'flex':'none';
+// 照片區塊（記帳、周邊共用）：有照片就顯示照片並出現移除鈕，沒有就顯示圖示
+function paintPhoto(id,src){
+  const m=document.getElementById(id);
+  m.innerHTML=src?`<img src="${src}">`:PH_SVG;
+  m.parentElement.classList.toggle('has',!!src);
 }
+const renderItemPhoto=()=>paintPhoto('iphotoBox',_previewDataUrl);
 // 照片先在手機／電腦上縮小再上傳（最長邊 1000px、JPEG），載入快、上傳也快
 async function compressImage(file,max=1000){
   try{
@@ -2342,20 +2312,21 @@ function saveItem(){
   const bundles=_modalBundles.filter(b=>b.qty>=2&&b.price>0);
   const eid=document.getElementById('eid').value,prev=eid?S.items.find(i=>i.id===eid):null;
 
-  // 庫存檢查：有連結周邊才要求「現場＋雲端＋已售出 = 周邊數量」（多款式則每一款各自檢查）
-  let stock;   // {onsite, cloud, sold, variants|null}（多款式時 onsite/cloud/sold 是各款加總）
-  if(_modalLinked&&_modalLinked.variants){
-    const rows=_varRows.map((v,i)=>({id:v.id,name:v.name,qty:v.qty,...readVarStock(i)}));
-    const err=validateVariantStock(rows);
-    if(err){showToast(err);return;}
-    const sum=k=>rows.reduce((a,r)=>a+r[k],0);
-    stock={onsite:sum('onsite'),cloud:sum('cloud'),sold:sum('sold'),
-           variants:rows.map(({id,name,onsite,cloud,sold})=>({id,name,onsite,cloud,sold}))};
-  }else{
-    const s=readStock(),err=validateStock(s.onsite,s.cloud,s.sold,_modalLinked?_modalLinked.qty:null);
-    if(err){showToast(err);return;}
-    stock={...s,variants:null};
-  }
+  // 庫存：只擋「不是 0 以上的整數」。與周邊數量不同時不擋，改成列出變動請你確認
+  const linked=_modalLinked,rows=linked&&linked.variants
+    ?_varRows.map((v,i)=>({id:v.id,name:v.name,qty:v.qty,...readStock(i)}))
+    :[{name:null,qty:linked?linked.qty:null,...readStock()}];
+  if(rows.some(r=>STOCK_FIELDS.some(f=>!Number.isInteger(r[f])||r[f]<0))){showToast('庫存必須是 0 以上的整數');return;}
+  const lines=rows.flatMap(r=>{
+    const old=r.id?(prev&&prev.variants||[]).find(x=>x.id===r.id)||{}:prev||{};
+    const was=f=>(r.id?old[f]:old['stock'+f[0].toUpperCase()+f.slice(1)])||0;
+    const changed=STOCK_FIELDS.filter(f=>r[f]!==was(f)),total=r.onsite+r.cloud+r.sold;
+    if(r.qty==null||total===r.qty||!changed.length) return [];
+    return [`${name}${r.name?`「${r.name}」`:''}：${changed.map(f=>`${STOCK_LABEL[f]}庫存 ${was(f)} → ${r[f]}`).join('、')}（合計 ${total}，周邊數量 ${r.qty}）`];
+  });
+  if(lines.length&&!confirm(`確認更改庫存？\n\n${lines.join('\n')}\n\n庫存合計與周邊數量不同，周邊的數量不會跟著改。`)) return;
+  const stock={onsite:rows.reduce((a,r)=>a+r.onsite,0),cloud:rows.reduce((a,r)=>a+r.cloud,0),sold:rows.reduce((a,r)=>a+r.sold,0),
+    variants:linked&&linked.variants?rows.map(({id,name,onsite,cloud,sold})=>({id,name,onsite,cloud,sold})):null};
 
   // 先更新畫面、關掉視窗，雲端在背景存（不用等上傳／同步）
   const id=eid||crypto.randomUUID(),file=_photoFile;
@@ -2379,7 +2350,7 @@ function saveItem(){
 async function persistItem({id,isNew,payload,file,imagePath,oldImage,merch}){
   try{
     if(file){
-      const {error}=await sb.storage.from(PRODUCT_BUCKET).upload(imagePath,file);
+      const {error}=await sb.storage.from(PRODUCT_BUCKET).upload(imagePath,file,UPLOAD_OPTS);
       if(error){error.userMsg='圖片上傳失敗';throw error;}
     }
     const q=isNew?sb.from('products').insert({...payload,id,sort_order:S.items.length-1}):sb.from('products').update(payload).eq('id',id);
@@ -2474,13 +2445,10 @@ async function initAfterLogin(email){
   load();
   loadBanner();
   applyTheme(S.theme || DEFAULT_STATE.theme);
-  await loadItemsFromCloud();
-  await loadGiftTiers();
-  await loadCloudDailyRecords();
-  rAll();setPayMethod('cash');
-  switchPanel('order');
+  if(loadCachedItems()) rAll();      // 先秀上次的商品，網路慢也不會一片空白
+  setPayMethod('cash');switchPanel('order');
   if(document.readyState==='loading') await new Promise(r=>document.addEventListener('DOMContentLoaded',r));   // 周邊的程式在後面的 script
-  await mxLoadFromCloud();      // 分類要跟周邊合併；也要檢查照片
+  await Promise.all([loadItemsFromCloud(),loadGiftTiers(),loadCloudDailyRecords(),mxLoadFromCloud()]);   // 同時讀取，不再一個等一個
   rAll();
   if(await backfillPhotos()){await Promise.all([loadItemsFromCloud(),mxLoadFromCloud()]);rAll();}
 }
@@ -2504,7 +2472,7 @@ async function doLogin(){
   document.getElementById('loginPassword').value='';
   await initAfterLogin(data.user.email);
 }
-function logout(){sb.auth.signOut().then(()=>location.reload());}
+function logout(){[ITEMS_KEY,URL_KEY].forEach(k=>localStorage.removeItem(k));sb.auth.signOut().then(()=>location.reload());}
 
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 checkSession();
@@ -2583,7 +2551,7 @@ async function mxIdbDelete(store,key){
 
 let MX_ITEMS=[];
 let MX_SETTINGS={defaultMarkup:1.5};
-let mxCurrentTab='all';
+let mxCurrentTab='全部';
 let mxEditingId=null;
 let mxPhotoPath=null;      // storage path of the saved photo (existing item)
 let mxPhotoFile=null;      // newly-picked File waiting to be uploaded on save
@@ -2618,32 +2586,20 @@ const mxFromRow=r=>({
   productId:r.product_id||null,
   variants:Array.isArray(r.variants)&&r.variants.length?r.variants:null
 });
-function renderMxAll(){renderMxTabs();renderMxGrid();}
+function renderMxAll(){renderTabs('mx');renderMxGrid();}
 
-function renderMxTabs(){
-  const cats=allCats();
-  const wrap=document.getElementById('mxTabsRow');
-  let html=`<div class="tab ${mxCurrentTab==='all'?'on':''}" onclick="setMxTab('all')">全部</div>`;
-  html+=cats.map(c=>`<div class="tab ${mxCurrentTab===c?'on':''}" data-cat="${mxEsc(c)}" onclick="tabClick(event,'${mxEsc(c)}',true)" title="雙擊改名">${mxEsc(c)}</div>`).join('');
-  const x=wrap.scrollLeft;wrap.innerHTML=html;wrap.scrollLeft=x;updateTabFade(wrap);
-}
-function setMxTab(t){mxCurrentTab=t;renderMxTabs();renderMxGrid();resetScroll(document.querySelector('#viewMerch .items-scroll'));}
-
-function getMxFiltered(){
-  return MX_ITEMS.filter(it=> mxCurrentTab==='all' || it.category===mxCurrentTab);
-}
 
 function renderMxGrid(){
-  const list=getMxFiltered();
+  const list=MX_ITEMS.filter(it=>mxCurrentTab==='全部'||it.category===mxCurrentTab);
   const grid=document.getElementById('mxItemsGrid');
   let html='';
   list.forEach(it=>{
     const unitCost=(it.qty?(it.totalAmount||0)/it.qty:0);
     const url=mxPublicUrl(it.photoPath);
-    const photo=url?`<img src="${url}" loading="lazy" decoding="async">`:'📦';
+    const photo=url?`<img src="${url}" loading="lazy" decoding="async">`:PH_SVG;
     const sc=MX_STATUS_COLOR[it.status]||['var(--text3)','var(--s2)'];
     html+=`
-    <div class="item-card mx-card" draggable="true" data-id="${it.id}" ondragstart="onMxCardDragStart(event,'${it.id}')" ondragover="onMxCardDragOver(event)" ondrop="onMxCardDrop(event,'${it.id}')" onclick="openMxEdit('${it.id}')">
+    <div class="item-card mx-card" data-id="${it.id}" ${dragAttrs('mx',it.id)} onclick="openMxEdit('${it.id}')">
       ${it.status?`<div class="mx-status-badge" style="color:${sc[0]};background:${sc[1]}">${mxEsc(it.status)}</div>`:''}
       <div class="mx-card-photo">${photo}</div>
       <div class="mx-card-body">
@@ -2653,41 +2609,10 @@ function renderMxGrid(){
       </div>
     </div>`;
   });
-  grid.innerHTML=html+`<div class="add-card" onclick="openMxAdd()"><span class="plus" style="font-size:28px;line-height:1">＋</span><span>新增紀錄</span></div>`;
+  setHTML(grid,html+`<div class="add-card" onclick="openMxAdd()"><span class="plus" style="font-size:28px;line-height:1">＋</span><span>新增</span></div>`);
 }
 
-// ── 周邊卡片拖曳排序 ──
-let _mxDragItemId=null;
-function onMxCardDragStart(e,id){_mxDragItemId=id;e.dataTransfer.effectAllowed='move';}
-function onMxCardDragOver(e){e.preventDefault();}
-async function onMxCardDrop(e,targetId){
-  e.preventDefault();
-  if(!_mxDragItemId||_mxDragItemId===targetId)return;
-  const fromIdx=MX_ITEMS.findIndex(i=>i.id===_mxDragItemId);
-  const toIdx=MX_ITEMS.findIndex(i=>i.id===targetId);
-  _mxDragItemId=null;
-  if(fromIdx===-1||toIdx===-1)return;
-  const [moved]=MX_ITEMS.splice(fromIdx,1);
-  MX_ITEMS.splice(toIdx,0,moved);
-  renderMxGrid();
-  await persistMxOrder();
-}
-// 把目前 MX_ITEMS 的順序（拖曳後）寫回雲端的 sort_order
-async function persistMxOrder(){
-  try{
-    await Promise.all(MX_ITEMS.map((it,idx)=>sb.from('merch_items').update({sort_order:idx}).eq('id',it.id)));
-  }catch(e){console.error(e);}
-}
-
-function renderMxPhotoBox(){
-  const box=document.getElementById('mxPhotoMain');
-  const rmBtn=document.getElementById('mxPhotoRemoveBtn');
-  let hasPhoto=false;
-  if(mxPhotoPreview){ box.innerHTML=`<img src="${mxPhotoPreview}">`; hasPhoto=true; }
-  else if(mxPhotoPath && !mxPhotoRemoved){ box.innerHTML=`<img src="${mxPublicUrl(mxPhotoPath)}">`; hasPhoto=true; }
-  else{ box.innerHTML='📦'; }
-  rmBtn.style.display = hasPhoto ? 'flex' : 'none';
-}
+const renderMxPhotoBox=()=>paintPhoto('mxPhotoMain',mxPhotoPreview||(mxPhotoPath&&!mxPhotoRemoved?mxPublicUrl(mxPhotoPath):null));
 function handleMxPhotoUpload(input){
   const f=input.files[0];input.value='';
   if(f) setMxPhoto(f);
@@ -2796,7 +2721,7 @@ async function duplicateMxItem(){
   const keepFile=mxPhotoFile,keepPath=mxPhotoRemoved?null:mxPhotoPath;
   const vars=mxVariants.map(v=>({...v,id:mxUid()}));
   mxEditingId=null;mxPhotoPath=null;mxPhotoFile=null;mxPhotoPreview=null;mxPhotoRemoved=false;
-  document.getElementById('mxModalTitle').textContent='新增紀錄（複製）';
+  document.getElementById('mxModalTitle').textContent='新增商品（複製）';
   document.getElementById('mxDelBtn').style.display='none';document.getElementById('mxDupBtn').style.display='none';
   document.getElementById('mxName').value=document.getElementById('mxName').value+' 複製';
   renderMxSyncOptions('__new__');            // 複製出來的是新紀錄：預設同步成新的記帳商品
@@ -2834,7 +2759,7 @@ function renderMxVariants(){
     <div class="mx-variant-row">
       <input class="vn" type="text" maxlength="20" placeholder="款式名稱" value="${mxEsc(v.name)}" oninput="mxVariants[${i}].name=this.value">
       <input class="vq" type="number" min="0" step="1" placeholder="數量" value="${v.qty}" oninput="onMxVariantQty(${i},this.value)">
-      <button type="button" class="log-icon-btn danger" title="刪除這一款" onclick="removeMxVariant(${i})">×</button>
+      <button type="button" class="log-icon-btn danger" title="刪除這一款" onclick="removeMxVariant(${i})"><svg class="ic sm"><use href="#i-trash"/></svg></button>
     </div>`).join('');
 }
 function onMxVariantQty(i,val){mxVariants[i].qty=val===''?0:Number(val);applyMxVariantQty();}
@@ -2868,55 +2793,35 @@ function setMxCurrency(cur){
 }
 function mxCurMul(){return mxCurrentCurrency==='CNY'?5:1;}
 
-function openMxAdd(){
-  mxEditingId=null;mxPhotoPath=null;mxPhotoFile=null;mxPhotoPreview=null;mxPhotoRemoved=false;
-  mxActualPriceTouched=false;mxCurrentCurrency='TWD';
-  document.getElementById('mxModalTitle').textContent='新增紀錄';
-  document.getElementById('mxDelBtn').style.display='none';document.getElementById('mxDupBtn').style.display='none';
-  document.getElementById('mxName').value='';
-  fillCatSelect('mxCategory','');
-  document.getElementById('mxVendor').value='';
-  document.getElementById('mxSpec').value='';
-  document.getElementById('mxDate').value=new Date().toISOString().slice(0,10);
-  document.getElementById('mxUnitPrice').value='';
-  document.getElementById('mxQty').value='';
-  document.getElementById('mxSample').value=0;
-  document.getElementById('mxShip').value=0;
-  document.getElementById('mxActualPrice').value='';
-  document.getElementById('mxStatus').value='';
-  document.querySelectorAll('#mxCurrencyToggle .cur-opt').forEach(b=>b.classList.toggle('on', b.dataset.cur==='TWD'));
+// 周邊「商品」視窗：it 有值＝編輯，null＝新增
+function openMx(it){
+  const el=id=>document.getElementById(id);
+  mxEditingId=it?it.id:null;mxPhotoPath=it&&it.photoPath||null;mxPhotoFile=null;mxPhotoPreview=null;mxPhotoRemoved=false;
+  mxActualPriceTouched=!!it;mxCurrentCurrency=it&&it.currency||'TWD';
+  const div=mxCurMul(),amt=v=>(v||0)/div;      // 資料庫存的是台幣；用存檔時的幣別顯示
+  el('mxModalTitle').textContent=it?'編輯商品':'新增商品';
+  el('mxDelBtn').style.display=el('mxDupBtn').style.display=it?'flex':'none';
+  el('mxName').value=it?it.name||'':'';
+  fillCatSelect('mxCategory',it&&it.category||'');
+  el('mxVendor').value=it&&it.vendor||'';
+  el('mxSpec').value=it&&it.spec||'';
+  el('mxDate').value=it?it.orderDate||'':new Date().toISOString().slice(0,10);
+  el('mxQty').value=it&&it.qty||'';
+  el('mxSample').value=it?amt(it.sampleFee):0;
+  el('mxUnitPrice').value=it?amt(it.unitPrice):'';
+  el('mxShip').value=it?amt(it.shipping):0;
+  el('mxActualPrice').value=it&&it.actualPrice!=null?it.actualPrice:'';   // 0（贈品）要顯示成 0，不然會被建議售價蓋掉
+  el('mxStatus').value=it&&it.status||'';
+  document.querySelectorAll('#mxCurrencyToggle .cur-opt').forEach(b=>b.classList.toggle('on',b.dataset.cur===mxCurrentCurrency));
   renderMxPhotoBox();
-  renderMxSyncOptions('__new__');
-  mxVariantsOn=false;mxVariants=[];renderMxVariants();applyMxVariantQty();
-  document.getElementById('mxItemModal').style.display='flex';
-  document.getElementById('mxFormRight').scrollTop=0;
-}
-function openMxEdit(id){
-  const it=MX_ITEMS.find(i=>i.id===id);if(!it)return;
-  mxEditingId=id;mxPhotoPath=it.photoPath||null;mxPhotoFile=null;mxPhotoPreview=null;mxPhotoRemoved=false;
-  mxActualPriceTouched=true;mxCurrentCurrency=it.currency||'TWD';
-  const divisor=mxCurMul(); // stored values are canonical TWD; divide to show in the saved currency
-  document.getElementById('mxModalTitle').textContent='編輯紀錄';
-  document.getElementById('mxDelBtn').style.display='flex';document.getElementById('mxDupBtn').style.display='flex';
-  document.getElementById('mxName').value=it.name||'';
-  fillCatSelect('mxCategory',it.category||'');
-  document.getElementById('mxVendor').value=it.vendor||'';
-  document.getElementById('mxSpec').value=it.spec||'';
-  document.getElementById('mxDate').value=it.orderDate||'';
-  document.getElementById('mxQty').value=it.qty||'';
-  document.getElementById('mxSample').value=(it.sampleFee||0)/divisor;
-  document.getElementById('mxUnitPrice').value=(it.unitPrice||0)/divisor;
-  document.getElementById('mxShip').value=(it.shipping||0)/divisor;
-  document.getElementById('mxActualPrice').value=it.actualPrice==null?'':it.actualPrice;   // 0（贈品）要顯示成 0，不然會被建議售價蓋掉
-  document.getElementById('mxStatus').value=it.status||'';
-  document.querySelectorAll('#mxCurrencyToggle .cur-opt').forEach(b=>b.classList.toggle('on', b.dataset.cur===mxCurrentCurrency));
-  renderMxPhotoBox();
-  renderMxSyncOptions(it.productId||'');
-  mxVariants=(it.variants||[]).map(v=>({id:v.id,name:v.name,qty:Number(v.qty)||0}));
+  renderMxSyncOptions(it?it.productId||'':'__new__');
+  mxVariants=it?(it.variants||[]).map(v=>({id:v.id,name:v.name,qty:Number(v.qty)||0})):[];
   mxVariantsOn=mxVariants.length>0;renderMxVariants();applyMxVariantQty();
-  document.getElementById('mxItemModal').style.display='flex';
-  document.getElementById('mxFormRight').scrollTop=0;
+  el('mxItemModal').style.display='flex';
+  el('mxFormRight').scrollTop=0;
 }
+const openMxAdd=()=>openMx(null);
+function openMxEdit(id){const it=MX_ITEMS.find(i=>i.id===id);if(it)openMx(it);}
 function closeMxModal(){document.getElementById('mxItemModal').style.display='none';}
 function onMxActualPriceEdit(){mxActualPriceTouched=true;}
 
@@ -2986,7 +2891,7 @@ async function saveMxItem(){
   try{
     const [plan,up]=await Promise.all([
       syncTo&&syncTo!=='__new__'?planStockSync(syncTo,{id:row.id,qty,variants}):null,
-      photoFile?sb.storage.from(MX_BUCKET).upload(photoPath,photoFile):null]);
+      photoFile?sb.storage.from(MX_BUCKET).upload(photoPath,photoFile,UPLOAD_OPTS):null]);
     if(up&&up.error){console.error(up.error);showToast('照片上傳失敗，請確認雲端 Storage 已設定');return;}
     if(plan&&plan.error){if(photoFile)dropPhoto(MX_BUCKET,photoPath);showToast(plan.error);return;}
   }catch(e){console.error(e);showToast('讀取記帳庫存失敗，請確認已執行 setup_stock.sql 與 setup_variants.sql');return;}
@@ -3133,22 +3038,6 @@ async function fetchLinkedInfo(productId){
     ?withVar[0].variants.map(v=>({id:v.id,name:v.name,qty:Number(v.qty)||0})):null;
   return {qty,variants};
 }
-// 回傳錯誤訊息；沒問題回傳 null。linkedQty 為 null（沒連結周邊）時不要求相加＝數量
-function validateStock(onsite,cloud,sold,linkedQty){
-  if(![onsite,cloud,sold].every(n=>Number.isInteger(n)&&n>=0)) return '庫存必須是 0 以上的整數';
-  const sum=onsite+cloud+sold;
-  if(linkedQty!=null&&sum!==linkedQty) return `現場＋雲端＋已售出（${sum}）必須等於周邊數量（${linkedQty}）`;
-  return null;
-}
-// 多款式：每一款各自檢查（三項相加 = 該款數量）；回傳第一個錯誤訊息或 null
-function validateVariantStock(rows){
-  for(const r of rows){
-    const err=validateStock(r.onsite,r.cloud,r.sold,r.qty);
-    if(err) return `「${r.name}」${err}`;
-  }
-  return null;
-}
-// 兩份款式清單是否完全相同（用來確認視窗開著的期間周邊沒被改過）
 // 依周邊的新資料，算出記帳該有的庫存：
 // 數量比現有的現場＋已售出小時不再擋住：自動縮減（已售出優先），拆成多款式時把現有庫存依序分給各款
 //  exp = {qty, variants:[{id,name,qty}]|null}（周邊的總數量／款式）
@@ -3218,7 +3107,7 @@ const extOf=f=>{
 };
 async function copyUpload(bucket,fileOrBlob){
   const path=`${Date.now()}_${Math.random().toString(36).slice(2,8)}.${extOf(fileOrBlob)}`;
-  const {error}=await sb.storage.from(bucket).upload(path,fileOrBlob);
+  const {error}=await sb.storage.from(bucket).upload(path,fileOrBlob,UPLOAD_OPTS);
   if(error) throw error;
   return path;
 }
